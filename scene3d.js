@@ -266,7 +266,8 @@ function ame(){
   const cercle = r => new THREE.BufferGeometry().setFromPoints(Array.from({length: 49}, (_, i) => new V3(Math.cos(i/48*TAU)*r, Math.sin(i/48*TAU)*r, 0)));
   const chak = CHAKRAS.map(([col, y], i) => {
     const grp = new THREE.Group(); grp.position.set(0, y, .18); perso.add(grp);
-    grp.add(new THREE.Mesh(new THREE.SphereGeometry(.03, 14, 10), new THREE.MeshBasicMaterial({color: C(col).lerp(C(0xffffff), .15)})));
+    const socle = new THREE.Mesh(new THREE.SphereGeometry(.042, 14, 10), new THREE.MeshBasicMaterial({color: 0x07051a})); socle.position.z = -.01; grp.add(socle);  // pastille sombre : la couleur ressort sur le corps
+    const coeurC = new THREE.Mesh(new THREE.SphereGeometry(.026, 14, 10), new THREE.MeshBasicMaterial({color: C(col).lerp(C(0xffffff), .25)})); coeurC.position.z = .02; grp.add(coeurC);
     const ann = new THREE.Line(cercle(.068), anneauMat(col)); grp.add(ann);
     return {grp, ann, i};
   });
