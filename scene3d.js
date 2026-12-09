@@ -185,7 +185,7 @@ const CHAKRAS = [ // racine → couronne
   [0x2fc0ff, .41, .08], [0x5b5bff, .64, .15], [0xc04bff, .86, 0],
 ];
 function ame(){
-  const g = new THREE.Group(), perso = new THREE.Group(); g.add(perso); perso.position.y = -.2;
+  const g = new THREE.Group(), socleAme = new THREE.Group(), perso = new THREE.Group(); g.add(socleAme); socleAme.add(perso); socleAme.rotation.x = .3; perso.position.y = -.2;
   const P = [];
   ellipsoide([0, .64, 0], [.15, .18, .16], 520, P);                  // tête
   capsule([0, .42, 0], [0, .52, 0], .06, 60, P);                     // cou
