@@ -67,7 +67,7 @@ function corps(){
   const g = new THREE.Group();
   // ADN en arrière-plan
   const adn = new THREE.Group(), tourne = new THREE.Group(); adn.add(tourne);
-  adn.position.z = -1.1; adn.rotation.z = .55; adn.scale.setScalar(1.25); g.add(adn);
+  adn.position.z = -1.8; adn.position.x = .25; adn.rotation.z = .55; adn.scale.setScalar(1.2); g.add(adn);
   const R = .42, TOURS = 2.3, N = 26;
   const boule = new THREE.SphereGeometry(.045, 14, 10), barreau = new THREE.CylinderGeometry(.01, .01, 1, 6);
   const mA = new THREE.MeshBasicMaterial({color: 0xff2d55, transparent: true, opacity: .35}), mB = new THREE.MeshBasicMaterial({color: 0xff8a3d, transparent: true, opacity: .35});
@@ -108,15 +108,15 @@ function corps(){
   ellipsoide([-.42, .42, .06], [.3, .27, .26], 650, V);            // oreillette droite
   ellipsoide([.36, .44, -.14], [.25, .19, .22], 450, M);           // oreillette gauche
   ellipsoide([.5, .42, .1], [.12, .08, .1], 120, M);               // auricule gauche
-  tube([[-.4, .55, 0], [-.42, .85, -.02], [-.4, 1.2, -.04]], .1, 420, V);                    // veine cave supérieure
-  tube([[-.38, .1, -.18], [-.4, -.15, -.25]], .09, 160, V);                                   // veine cave inférieure
-  tube([[.1, .45, .22], [.2, .75, .25], [.28, .95, .12]], .12, 520, V);                       // tronc pulmonaire
-  tube([[.28, .95, .12], [.55, 1.0, .02], [.85, .95, -.05]], .075, 260, V, .06);             // artère pulmonaire gauche
-  tube([[.26, .93, .1], [0, .98, -.1], [-.3, .95, -.15]], .075, 260, V, .06);                // artère pulmonaire droite
-  tube([[-.08, .4, .08], [-.12, .8, .05], [-.05, 1.12, -.02], [.2, 1.25, -.15], [.45, 1.12, -.3], [.5, .7, -.35], [.5, .2, -.38]], .135, 1500, A); // aorte et sa crosse
-  tube([[-.02, 1.18, -.04], [-.1, 1.5, -.02]], .055, 140, A, .04);                            // tronc brachiocéphalique
-  tube([[.14, 1.25, -.12], [.15, 1.55, -.12]], .045, 120, A, .035);                           // carotide gauche
-  tube([[.3, 1.22, -.22], [.38, 1.5, -.24]], .045, 120, A, .035);                             // sous-clavière gauche
+  tube([[-.4, .55, 0], [-.42, .85, -.02], [-.4, 1.2, -.04]], 0.062, 420, V);                    // veine cave supérieure
+  tube([[-.38, .1, -.18], [-.4, -.15, -.25]], 0.056, 160, V);                                   // veine cave inférieure
+  tube([[.1, .45, .22], [.2, .75, .25], [.28, .95, .12]], 0.074, 520, V);                       // tronc pulmonaire
+  tube([[.28, .95, .12], [.55, 1.0, .02], [.85, .95, -.05]], 0.046, 260, V, 0.037);             // artère pulmonaire gauche
+  tube([[.26, .93, .1], [0, .98, -.1], [-.3, .95, -.15]], 0.046, 260, V, 0.037);                // artère pulmonaire droite
+  tube([[-.08, .4, .08], [-.12, .8, .05], [-.05, 1.12, -.02], [.2, 1.25, -.15], [.45, 1.12, -.3], [.5, .7, -.35], [.5, .2, -.38]], 0.084, 1500, A); // aorte et sa crosse
+  tube([[-.02, 1.18, -.04], [-.1, 1.5, -.02]], 0.034, 140, A, 0.025);                            // tronc brachiocéphalique
+  tube([[.14, 1.25, -.12], [.15, 1.55, -.12]], 0.028, 120, A, 0.022);                           // carotide gauche
+  tube([[.3, 1.22, -.22], [.38, 1.5, -.24]], 0.028, 120, A, 0.022);                             // sous-clavière gauche
   // Coronaires qui serpentent sur la face avant
   tube([[-.02, .45, .42], [.07, .2, .55], [.18, -.15, .52], [.34, -.5, .38], [.42, -.75, .18]], .016, 300, K);
   tube([[-.2, .42, .4], [-.45, .25, .38], [-.6, 0, .25], [-.55, -.3, .12]], .014, 200, K);
@@ -127,7 +127,7 @@ function corps(){
   ajout(V, () => C(0x3d6bff).lerp(C(0x8a5cff), Math.random()*.5).multiplyScalar(rnd(.35, .7)));
   ajout(A, () => C(0xff2d55).lerp(C(0xff8a5c), Math.random()*.4).multiplyScalar(rnd(.6, 1)));
   ajout(K, () => C(0xffb347).multiplyScalar(rnd(.3, .5)));
-  const coeur = new THREE.Group(); coeur.position.y = -.18; coeur.rotation.z = -.12; g.add(coeur);
+  const coeur = new THREE.Group(); coeur.position.set(0, -.3, .5); coeur.rotation.z = -.12; g.add(coeur);
   coeur.add(nuage(H, cols, .045));
   // Scanner : un anneau qui balaie le cœur de haut en bas
   const scan = new THREE.Line(new THREE.BufferGeometry().setFromPoints(Array.from({length: 121}, (_, i) => new V3(Math.cos(i/120*TAU), 0, Math.sin(i/120*TAU)))),
@@ -136,12 +136,12 @@ function corps(){
   const socle = anneauHUD(0xff4d6d, 1.05); socle.position.y = -1.0; g.add(socle);
   const halo = lueur(0xff2d55, 2.4); halo.material.opacity = .18; g.add(halo);
   const bat = t => { const p = t % 1.05; return Math.exp(-((p-.08)**2)/.004) + .55*Math.exp(-((p-.32)**2)/.004); };
-  return {g, rayon: 1.4, maj(t, dt){
+  return {g, rayon: 1.5, maj(t, dt){
     tourne.rotation.y += dt*.45;
     coeur.rotation.y = Math.sin(t*.45)*.7;
-    const b = bat(t); coeur.scale.setScalar(1 + b*.03); halo.material.opacity = .14 + b*.1;
-    const y = Math.sin(t*.9)*.9 - .05, larg = .7;
-    scan.position.y = y; scan.scale.set(larg, 1, larg*.75); scan.material.opacity = .35 + .45*Math.abs(Math.cos(t*.9));
+    const b = bat(t); coeur.scale.setScalar(1.32*(1 + b*.03)); halo.material.opacity = .14 + b*.1;
+    const y = Math.sin(t*.9)*1.0 - .35, larg = .9;
+    scan.position.set(0, y, .5); scan.scale.set(larg, 1, larg*.75); scan.material.opacity = .35 + .45*Math.abs(Math.cos(t*.9));
     socle.userData.maj(t, dt);
   }};
 }
@@ -210,101 +210,6 @@ function esprit(){
 }
 
 /* ---------- ÂME : méditant en tailleur, 7 chakras, énergie qui monte ---------- */
-const CHAKRAS = [ // racine → couronne
-  [0xff2a3a, -.30, .11], [0xff8a1f, -.16, .13], [0xffe02a, .0, .15], [0x3dff7a, .17, .15],
-  [0x2fc0ff, .41, .08], [0x5b5bff, .64, .15], [0xc04bff, .86, 0],
-];
-function tubeG(pts, r, n, P, rFin = r){
-  const c = new THREE.CatmullRomCurve3(pts.map(p => new V3(...p)));
-  for(let i = 0; i < n; i++){
-    const t = Math.random(), p = c.getPointAt(t), tg = c.getTangentAt(t);
-    const u = new V3().crossVectors(tg, Math.abs(tg.y) < .9 ? new V3(0,1,0) : new V3(1,0,0)).normalize(), w = new V3().crossVectors(tg, u);
-    const th = rnd(0, TAU), rr = r + (rFin - r)*t;
-    P.push(p.x + (u.x*Math.cos(th) + w.x*Math.sin(th))*rr, p.y + (u.y*Math.cos(th) + w.y*Math.sin(th))*rr, p.z + (u.z*Math.cos(th) + w.z*Math.sin(th))*rr);
-  }
-}
-function ame(){
-  const g = new THREE.Group(), vue = new THREE.Group(), perso = new THREE.Group();
-  g.add(vue); vue.add(perso); vue.rotation.x = .12; perso.position.y = -.15;
-  const P = [];
-  // Buste : sections elliptiques le long du corps (bassin → taille → poitrine → épaules)
-  const profil = [[-.26, .25, .17], [-.12, .22, .15], [-.02, .19, .13], [.12, .22, .15], [.24, .25, .16], [.33, .27, .13], [.4, .17, .1], [.44, .07, .06]];
-  const sect = y => { let i = 0; while(i < profil.length - 2 && profil[i+1][0] < y) i++; const [y0, x0, z0] = profil[i], [y1, x1, z1] = profil[i+1], f = (y - y0)/(y1 - y0); return [x0 + (x1-x0)*f, z0 + (z1-z0)*f]; };
-  for(let i = 0; i < 1500; i++){
-    const y = rnd(-.26, .44), [rx, rz] = sect(y), th = rnd(0, TAU);
-    const avant = Math.sin(th) > 0 && y > .05 && y < .3 ? .02 : 0;   // poitrine légèrement en avant
-    P.push(Math.cos(th)*rx, y, Math.sin(th)*rz + avant);
-  }
-  // Tête et cou
-  for(let i = 0; i < 520; i++){ const d = dirAleatoire(); const men = d.y < 0 ? .85 + .15*(1 + d.y) : 1; P.push(d.x*.115*men, .62 + d.y*.15, d.z*.13*men + .01); }
-  tubeG([[0, .43, 0], [0, .5, .01]], .055, 70, P);
-  // Bras : épaule → coude → poignet, mains posées sur les genoux
-  for(const s of [-1, 1]){
-    ellipsoide([s*.27, .33, 0], [.075, .07, .07], 90, P);                       // épaule
-    tubeG([[s*.29, .32, 0], [s*.35, .14, .03], [s*.37, .0, .07]], .058, 220, P, .048);
-    tubeG([[s*.37, .0, .07], [s*.36, -.12, .2], [s*.33, -.2, .32]], .045, 180, P, .034);
-    ellipsoide([s*.33, -.23, .37], [.045, .025, .06], 60, P);                  // main
-    // Jambes en lotus : cuisse vers le genou, tibia qui croise devant
-    tubeG([[s*.12, -.25, .05], [s*.35, -.3, .14], [s*.56, -.34, .22]], .1, 360, P, .075);
-    tubeG([[s*.56, -.36, .26], [s*.25, -.36, .38], [-s*.08, -.33, .42]], .066, 260, P, .05);
-    ellipsoide([-s*.14, -.31, .43], [.09, .03, .045], 70, P);                  // pied
-  }
-  perso.add(nuage(P, teinter(P, (x, y) => C(0x9b6bff).lerp(C(0xe6d4ff), Math.max(0, y)*.8).multiplyScalar(rnd(.3, .62))), .042));
-  // Les 7 chakras
-  const chak = CHAKRAS.map(([col, y, z], i) => {
-    const l = lueur(col, .28), n = new THREE.Mesh(new THREE.SphereGeometry(.032, 14, 10), new THREE.MeshBasicMaterial({color: C(col).lerp(C(0xffffff), .35)}));
-    l.position.set(0, y, z); n.position.set(0, y, z); perso.add(l, n); return {l, i};
-  });
-  // Kundalini : deux spirales qui MONTENT de la racine à la couronne
-  const NK = 150, K = new Float32Array(NK*2*3), KC = [];
-  for(let i = 0; i < NK*2; i++) KC.push(1, 1, 1);
-  const kund = nuage(K, KC, .065); perso.add(kund);
-  const couleurA = h => { const f = Math.min(Math.max((h+.3)/1.16, 0), .999)*6, i = Math.floor(f); return C(CHAKRAS[i][0]).lerp(C(CHAKRAS[i+1][0]), f-i); };
-  // Champ toroïdal : l'énergie monte par le centre et redescend par l'extérieur
-  const NT = 900, TU = [], TV = [], TP = new Float32Array(NT*3), TC = [];
-  for(let i = 0; i < NT; i++){ TU.push(rnd(0, TAU)); TV.push(rnd(0, TAU)); TC.push(0, 0, 0); }
-  const tore = nuage(TP, TC, .04); perso.add(tore);
-  // Lumière qui jaillit sous le méditant, sans sol
-  const source = lueur(0xb26bff, 1.7); source.position.y = -.42; source.material.opacity = .35; perso.add(source);
-  const NM = 120, MP = new Float32Array(NM*3), MC = [], MO = [];
-  for(let i = 0; i < NM; i++){ MC.push(0, 0, 0); MO.push([rnd(0, TAU), rnd(.1, .75), rnd(0, 1), rnd(.15, .35)]); }
-  const montee = nuage(MP, MC, .05); perso.add(montee);
-  const couronne = lueur(0xe8c8ff, .9); couronne.position.set(0, .9, 0); couronne.material.opacity = .35; perso.add(couronne);
-  return {g, rayon: 1.05, maj(t, dt){
-    perso.rotation.y = Math.sin(t*.35)*.5;
-    for(const c of chak){ const s = .24 + Math.sin(t*2.2 - c.i*.7)*.06; c.l.scale.setScalar(s); }
-    // Kundalini
-    let p = kund.geometry.attributes.position, c = kund.geometry.attributes.color;
-    for(let s = 0; s < 2; s++) for(let i = 0; i < NK; i++){
-      const k = s*NK + i, f = (t*.25 + i/NK) % 1, y = -.36 + f*1.3, a = y*13 - t*2 + s*Math.PI, r = .1*(1 - f*.4);
-      p.setXYZ(k, Math.cos(a)*r, y, Math.sin(a)*r + .05);
-      const col = couleurA(y), v = Math.sin(f*Math.PI)*.95; c.setXYZ(k, col.r*v, col.g*v, col.b*v);
-    }
-    p.needsUpdate = c.needsUpdate = true;
-    // Tore
-    p = tore.geometry.attributes.position; c = tore.geometry.attributes.color;
-    const R = .5, r = .55;
-    for(let i = 0; i < NT; i++){
-      const v = TV[i] - t*.5, u = TU[i] + t*.05;
-      const x = (R + r*Math.cos(v))*Math.cos(u), y = r*Math.sin(v)*1.2 + .2, z = (R + r*Math.cos(v))*Math.sin(u);
-      p.setXYZ(i, x, y, z);
-      const col = C(0x7a4dff).lerp(C(0xffe6a8), Math.max(0, (y+.2)/1.2)), lum = .22 + .2*Math.max(0, -Math.cos(v));
-      c.setXYZ(i, col.r*lum, col.g*lum, col.b*lum);
-    }
-    p.needsUpdate = c.needsUpdate = true;
-    // Étincelles qui montent depuis la source
-    p = montee.geometry.attributes.position; c = montee.geometry.attributes.color;
-    for(let i = 0; i < NM; i++){
-      const [a, rr, ph, sp] = MO[i], f = (ph + t*sp) % 1;
-      p.setXYZ(i, Math.cos(a + f)*rr*(1 - f*.5), -.45 + f*1.1, Math.sin(a + f)*rr*(1 - f*.5));
-      const v = Math.sin(f*Math.PI)*.7; c.setXYZ(i, .75*v, .55*v, 1*v);
-    }
-    p.needsUpdate = c.needsUpdate = true;
-    source.material.opacity = .28 + Math.sin(t*1.1)*.08;
-    couronne.material.opacity = .25 + Math.sin(t*1.3)*.1;
-  }};
-}
-
 /* ---------- Secours sans WebGL : la même scène dessinée en 2D ---------- */
 function rendu2D(toile, scene, camera){
   const ctx = toile.getContext('2d'), v = new V3(), w = new V3();
@@ -378,7 +283,7 @@ export function demarrer(toile, zones){
   const ciel = nuage(E, teinter(E, () => C([0xffffff, 0xb68cff, 0x4fb3ff][Math.floor(Math.random()*3)]).multiplyScalar(rnd(.08, .4))), .09);
   scene.add(ciel);
 
-  const objets = {corps: corps(), esprit: esprit(), ame: ame()};
+  const objets = {corps: corps(), esprit: esprit()};
   for(const o of Object.values(objets)){ o.pouls = 0; scene.add(o.g); }
 
   // WebGL + halo lumineux (bloom) si possible, sinon dessin 2D de secours
@@ -407,7 +312,8 @@ export function demarrer(toile, zones){
   }
   function suivre(){
     for(const z of zones){
-      const o = objets[z.dataset.bloc], r = z.getBoundingClientRect();
+      const o = objets[z.dataset.bloc]; if(!o) continue;
+      const r = z.getBoundingClientRect();
       const cy = r.top + r.height*.4, dec = (r.top + r.height/2 - H/2)/H;   // dec : 0 = écran centré, ±1 = écran voisin
       o.g.visible = Math.abs(dec) < 1.05;
       o.g.position.set(0, -(cy - H/2)*k, 0);
@@ -442,7 +348,7 @@ export function demarrer(toile, zones){
 
   return {
     pause(b){ enPause = b; },
-    pulse(id){ objets[id].pouls = 1; },
+    pulse(id){ if(objets[id]) objets[id].pouls = 1; },
     replacer: dimensionner,
   };
 }

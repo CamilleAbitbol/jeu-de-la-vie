@@ -193,6 +193,24 @@ body:not(.accueil) .pager{display:none}
 .panneau .geste .e{font-size:30px}
 .panneau .geste.fait{background:color-mix(in srgb,var(--c) 28%,transparent);border-color:var(--c);box-shadow:0 0 18px -4px var(--c)}
 .panneau .phrase{margin-top:18px;background:rgba(255,255,255,.05)}
+
+/* ---------- Visuel de l'Âme (2D animé) ---------- */
+.ame-svg{position:absolute;inset:-6%;width:112%;height:112%;overflow:visible}
+.ame-tourne{animation:tourne 26s linear infinite;transform-origin:200px 198px}
+.ame-volute{stroke-dasharray:60 30;animation:flux 6s linear infinite}
+.ame-volute.v2{animation-duration:9s;animation-direction:reverse}
+@keyframes flux{to{stroke-dashoffset:-180}}
+.ame-aura{animation:aura 5s ease-in-out infinite;transform-origin:200px 210px}
+@keyframes aura{50%{opacity:.36;transform:scale(1.06)}}
+.ame-respire{animation:souffleCorps 6s ease-in-out infinite;transform-origin:200px 340px}
+@keyframes souffleCorps{50%{transform:scale(1.012)}}
+.ame-or{stroke-dasharray:80 40;animation:flux 7s linear infinite}
+.chakra{animation:chakra 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes chakra{50%{transform:scale(1.35);opacity:.85}}
+.kd{animation:monte 3.2s linear infinite;opacity:0}
+@keyframes monte{0%{transform:translateY(0);opacity:0}15%{opacity:1}85%{opacity:.9}100%{transform:translateY(-205px);opacity:0}}
+.scint{animation:scint 3s ease-in-out infinite}
+@keyframes scint{50%{opacity:.15}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -220,7 +238,48 @@ body:not(.accueil) .pager{display:none}
       </div>
     </section>
     <section class="zone" data-bloc="ame" style="--c:#b26bff">
-      <div class="viseur"><i></i><span class="lect g mono"></span><span class="lect d mono"></span></div>
+      <div class="viseur"><i></i>
+      <svg class="ame-svg" viewBox="0 0 400 400" aria-hidden="true">
+        <defs>
+          <radialGradient id="ame-neb" cx="50%" cy="48%" r="50%"><stop offset="0" stop-color="#7b3fd1" stop-opacity=".75"/><stop offset=".55" stop-color="#3a1a78" stop-opacity=".45"/><stop offset="1" stop-color="#140a33" stop-opacity="0"/></radialGradient>
+          <linearGradient id="ame-anneau" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ffb347"/><stop offset=".35" stop-color="#ff5fa2"/><stop offset=".62" stop-color="#b26bff"/><stop offset="1" stop-color="#5ec8ff"/></linearGradient>
+          <linearGradient id="ame-volute" x1="0" x2="1"><stop offset="0" stop-color="#5ec8ff" stop-opacity="0"/><stop offset=".5" stop-color="#7fd8ff"/><stop offset="1" stop-color="#5ec8ff" stop-opacity="0"/></linearGradient>
+          <linearGradient id="ame-or" x1="0" x2="1"><stop offset="0" stop-color="#ffcf6b" stop-opacity="0"/><stop offset=".5" stop-color="#ffd98a"/><stop offset="1" stop-color="#ffcf6b" stop-opacity="0"/></linearGradient>
+          <filter id="ame-flou" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
+          <filter id="ame-flou-l" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="16"/></filter>
+          <filter id="ame-contre-jour" x="-30%" y="-30%" width="160%" height="160%">
+            <feMorphology in="SourceAlpha" operator="dilate" radius="1.5" result="d"/>
+            <feGaussianBlur in="d" stdDeviation="4.5" result="b"/>
+            <feFlood flood-color="#e6b8ff"/><feComposite in2="b" operator="in" result="halo"/>
+            <feMerge><feMergeNode in="halo"/><feMergeNode in="halo"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <filter id="ame-lueur" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          <g id="ame-corps">
+            <circle cx="200" cy="80" r="10"/>
+            <ellipse cx="200" cy="108" rx="23" ry="27"/>
+            <rect x="190" y="128" width="20" height="28" rx="6"/>
+            <path d="M188 150 L212 150 C236 152 258 156 264 172 C266 186 256 196 252 206 C248 226 240 244 240 262 C244 280 256 292 262 300 L138 300 C144 292 156 280 160 262 C160 244 152 226 148 206 C144 196 134 186 136 172 C142 156 164 152 188 150 Z"/>
+            <path d="M258 170 C273 196 280 230 282 256 C284 274 298 290 320 300 M142 170 C127 196 120 230 118 256 C116 274 102 290 80 300" fill="none" stroke="#0b0618" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+            <ellipse cx="326" cy="302" rx="15" ry="8"/><ellipse cx="74" cy="302" rx="15" ry="8"/>
+            <path d="M140 292 C110 292 70 300 52 318 C46 326 54 336 70 338 C110 344 160 347 200 347 C240 347 290 344 330 338 C346 336 354 326 348 318 C330 300 290 292 260 292 Z"/>
+          </g>
+        </defs>
+        <ellipse cx="200" cy="200" rx="200" ry="190" fill="url(#ame-neb)"/>
+        <g id="ame-etoiles"></g>
+        <g class="ame-tourne">
+          <circle cx="200" cy="198" r="162" fill="none" stroke="url(#ame-anneau)" stroke-width="12" opacity=".55" filter="url(#ame-flou)"/>
+          <circle cx="200" cy="198" r="162" fill="none" stroke="url(#ame-anneau)" stroke-width="3.5"/>
+        </g>
+        <circle cx="200" cy="198" r="150" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="1"/>
+        <path class="ame-volute" d="M20 210 C90 170 150 250 200 205 C250 160 310 240 380 195" fill="none" stroke="url(#ame-volute)" stroke-width="3" filter="url(#ame-flou)" opacity=".9"/>
+        <path class="ame-volute v2" d="M30 240 C100 215 140 270 200 240 C260 210 300 265 370 230" fill="none" stroke="url(#ame-volute)" stroke-width="2" opacity=".6"/>
+        <ellipse class="ame-aura" cx="200" cy="210" rx="95" ry="130" fill="#b26bff" opacity=".22" filter="url(#ame-flou-l)"/>
+        <ellipse cx="200" cy="350" rx="130" ry="14" fill="#ffcf6b" opacity=".45" filter="url(#ame-flou)"/>
+        <g class="ame-respire"><use href="#ame-corps" fill="#0b0618" filter="url(#ame-contre-jour)"/></g>
+        <path class="ame-or" d="M70 334 C130 312 170 350 200 334 C230 318 270 352 330 330" fill="none" stroke="url(#ame-or)" stroke-width="2.5" filter="url(#ame-lueur)"/>
+        <g id="ame-kundalini"></g>
+        <g filter="url(#ame-lueur)" id="ame-chakras"></g>
+      </svg><span class="lect g mono"></span><span class="lect d mono"></span></div>
       <div class="infos">
         <div class="idx mono"><b>03</b> / 03</div>
         <span class="mot">ÂME</span>
@@ -628,12 +687,34 @@ if(location.search.includes('demo')){
   S.journal[jour(0)] = ['corps.sport','esprit.lecture'];
 }
 
+/* ---------- Visuel de l'Âme : étoiles, chakras, kundalini ---------- */
+(() => {
+  const ns = 'http://www.w3.org/2000/svg', el = (n, a) => { const e = document.createElementNS(ns, n); for(const k in a) e.setAttribute(k, a[k]); return e; };
+  const et = document.getElementById('ame-etoiles');
+  for(let i = 0; i < 70; i++){
+    const c = el('circle', {cx: Math.random()*400, cy: Math.random()*400, r: Math.random()*1.4 + .3, fill: ['#fff', '#e3cfff', '#bfe9ff'][i%3], class: 'scint'});
+    c.style.animationDelay = (-Math.random()*3) + 's'; c.style.animationDuration = (2 + Math.random()*3) + 's'; et.appendChild(c);
+  }
+  const CH = [[278, '#ff2a3a'], [246, '#ff8a1f'], [214, '#ffd21f'], [182, '#3dff7a'], [146, '#2fd0ff'], [108, '#5b6bff'], [76, '#e05bff']];
+  const ch = document.getElementById('ame-chakras');
+  CH.forEach(([y, c], i) => {
+    ch.appendChild(el('circle', {cx: 200, cy: y, r: 11, fill: c, opacity: .35}));
+    const p = el('circle', {cx: 200, cy: y, r: 5.5, fill: c, class: 'chakra'}); p.style.animationDelay = (-i*.35) + 's'; ch.appendChild(p);
+    ch.appendChild(el('circle', {cx: 200, cy: y, r: 2, fill: '#fff'}));
+  });
+  const kd = document.getElementById('ame-kundalini');
+  for(let i = 0; i < 16; i++){
+    const c = el('circle', {cx: 200 + (i%2 ? 3 : -3), cy: 285, r: 1.6, fill: '#fff6e0', class: 'kd'});
+    c.style.animationDelay = (-i*.2) + 's'; kd.appendChild(c);
+  }
+})();
+
 rendre();
 if(!S.nom && !location.search.includes('demo')) demanderNom(true);
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
-import {demarrer} from './scene3d.js?v=14';
+import {demarrer} from './scene3d.js?v=15';
 try{
   window.scene3d = demarrer(document.getElementById('toile'), [...document.querySelectorAll('.zone')]);
   document.fonts.ready.then(() => window.scene3d.replacer());
