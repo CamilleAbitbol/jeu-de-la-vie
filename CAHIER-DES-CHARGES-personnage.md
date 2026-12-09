@@ -98,3 +98,11 @@ Au stade 4, la forme mythique dépend des essences données pendant les stades 1
   - 11 Aigle
   - 22 **Bison blanc** (à la place de la baleine : personne ne doit être déçu de son animal ; le gorille est l'alternative)
   - 33 Serpent, qui évolue ensuite en **dragon** (lien avec la guérison)
+
+## 10. Décisions du 9 décembre 2026 (soir)
+
+- **Style retenu** : héros de jeu vidéo. Réaliste, mais avec des animaux légèrement humanisés. Ils sont **trop mignons au début**, puis deviennent héros, guerriers et mythiques. L'armure et les accessoires ouvrent naturellement la porte à la garde-robe.
+- **Tous les totems naissent d'un œuf**, même les mammifères. C'est un œuf d'âme, pas un œuf biologique.
+- **Phrase d'ouverture**, mot pour mot : « si un œuf se brise par une force extérieure, la vie s'arrête ; s'il se brise par une force intérieure, la vie commence ». Elle rappelle que le changement vient de l'intérieur et marque la prise de décision de la première semaine.
+- **Proposition de mécanique pour la première semaine** : seuls les gestes du joueur fissurent l'œuf, de l'intérieur. Si on tape sur l'œuf pour le forcer, il tremble, la phrase s'affiche et rien ne se casse. L'éclosion arrive au bout de la première semaine d'engagement.
+- **22 : bison blanc**, recommandé. Gorille dos argenté en deuxième choix. En attente de confirmation.
