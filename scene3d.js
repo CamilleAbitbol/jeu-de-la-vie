@@ -249,10 +249,10 @@ function ame(){
     tubeG([[s*.56, -.36, .26], [s*.25, -.36, .38], [-s*.08, -.33, .42]], .066, 260, P, .05);
     ellipsoide([-s*.14, -.31, .43], [.09, .03, .045], 70, P);                  // pied
   }
-  perso.add(nuage(P, teinter(P, (x, y) => C(0x8f5bff).lerp(C(0xe9dcff), Math.max(0, y + .1)*.7).multiplyScalar(rnd(.4, .75))), .038));
+  perso.add(nuage(P, teinter(P, (x, y) => C(0x8f5bff).lerp(C(0xe9dcff), Math.max(0, y + .1)*.6).multiplyScalar(rnd(.3, .6))), .036));
   // Les 7 chakras alignés sur la colonne
   const chak = CHAKRAS.map(([col, y, z], i) => {
-    const l = lueur(col, .26), n = new THREE.Mesh(new THREE.SphereGeometry(.03, 14, 10), new THREE.MeshBasicMaterial({color: C(col).lerp(C(0xffffff), .35)}));
+    const l = lueur(col, .36), n = new THREE.Mesh(new THREE.SphereGeometry(.04, 14, 10), new THREE.MeshBasicMaterial({color: C(col).lerp(C(0xffffff), .35)}));
     l.position.set(0, y, z); n.position.set(0, y, z); perso.add(l, n); return {l, i};
   });
   // Fines étincelles qui montent le long de la colonne
@@ -274,7 +274,7 @@ function ame(){
   return {g, rayon: 1.15, maj(t, dt){
     perso.rotation.y = Math.sin(t*.35)*.45;
     anneau.rotation.y = Math.sin(t*.25)*.35; anneau.rotation.z += dt*.12;
-    for(const c of chak){ c.l.scale.setScalar(.22 + Math.sin(t*2.2 - c.i*.7)*.05); }
+    for(const c of chak){ c.l.scale.setScalar(.32 + Math.sin(t*2.2 - c.i*.7)*.06); }
     const p = etincelles.geometry.attributes.position, c = etincelles.geometry.attributes.color;
     for(let i = 0; i < NE; i++){
       const [ph, sp, dx] = EO[i], f = (ph + t*sp) % 1, y = -.32 + f*1.25;   // de la racine vers la couronne
