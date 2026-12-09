@@ -109,7 +109,7 @@ function esprit(){
   const syn = nuage(S, new Array(S.length).fill(0), .16); cerveau.add(syn);
   // Champ : trois orbites inclinées, chacune avec son électron et sa traînée
   const ELL = [1.45, 1.45], TR = 40;
-  const rots = [[1.2, 0, 0], [1.2, 0, 1.05], [1.2, 0, -1.05]];
+  const rots = [[.4, 0, 0], [.4, 0, 1.05], [.4, 0, -1.05]];
   const elec = rots.map((r, k) => {
     const o = new THREE.Group(); o.rotation.set(...r, 'ZYX'); orbites.add(o);
     const pts = new THREE.EllipseCurve(0, 0, ELL[0], ELL[1]).getPoints(160).map(p => new V3(p.x, 0, p.y));
@@ -129,7 +129,7 @@ function esprit(){
   const champ = nuage(F, teinter(F, () => C(0x4fb3ff).multiplyScalar(rnd(.15, .4))), .05); g.add(champ);
   return {g, rayon: 1.5, maj(t, dt){
     cerveau.rotation.y += dt*.35;
-    orbites.rotation.z += dt*.1;
+    orbites.rotation.z += dt*.08; orbites.rotation.x = Math.sin(t*.4)*.25;
     champ.rotation.y -= dt*.06; champ.rotation.x = Math.sin(t*.3)*.2;
     const c = syn.geometry.attributes.color;
     for(let i = 0; i < ph.length; i++){ const b = Math.max(0, Math.sin(t*vit[i] + ph[i]))**14 * 1.6; c.setXYZ(i, .7*b, .95*b, b); }
