@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#14122b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Le Jeu de la Vie</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icone.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
+<style>
+:root{
+  --nuit:#14122b; --nuit2:#1e1b3d; --carte:#262250; --trait:#38336b;
+  --texte:#f4f1ff; --doux:#a9a3d6;
+  --corps:#ff7a59; --esprit:#4fb3ff; --ame:#b68cff; --or:#ffd166;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--nuit);color:var(--texte);font-family:Fredoka,system-ui,sans-serif,"Noto Color Emoji"}
+body{min-height:100svh;background:radial-gradient(120% 60% at 50% -10%,#2c2766 0%,var(--nuit) 60%)}
+main{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 16px 110px}
+h1,h2,h3{margin:0;font-weight:600}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.vue{display:none}.vue.active{display:block;animation:entre .35s ease}
+@keyframes entre{from{opacity:0;transform:translateY(8px)}}
+
+/* En-tête */
+.entete{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.mini-perso{width:54px;height:54px;flex:none}
+.entete .t{flex:1}
+.entete h1{font-size:22px}
+.entete p{margin:2px 0 0;color:var(--doux);font-size:14px}
+.pastille-xp{background:var(--carte);border:1px solid var(--trait);border-radius:99px;padding:6px 12px;font-weight:600;color:var(--or);white-space:nowrap}
+
+.phrase{background:linear-gradient(135deg,#2a2560,#231f4d);border:1px solid var(--trait);border-radius:18px;padding:14px 16px;margin-bottom:16px;font-size:15px;line-height:1.4}
+.phrase b{color:var(--or);font-weight:600}
+
+.alerte{display:flex;gap:12px;align-items:flex-start;border-radius:18px;padding:14px 16px;margin-bottom:12px;font-size:15px;line-height:1.4;border:1px solid}
+.alerte .ico{font-size:22px;line-height:1}
+.alerte small{display:block;color:var(--doux);margin-top:3px}
+
+/* Blocs */
+.bloc{background:var(--nuit2);border:1px solid var(--trait);border-radius:22px;padding:14px;margin-bottom:14px;position:relative;overflow:hidden}
+.bloc::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--c)}
+.bloc-tete{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.bloc-tete .emo{font-size:24px}
+.bloc-tete h2{font-size:19px;flex:1}
+.bloc-tete .niv{font-size:13px;color:var(--doux)}
+.bloc-tete .niv b{color:var(--c);font-weight:600}
+.barre{height:8px;background:#0e0c22;border-radius:99px;overflow:hidden;margin:-4px 0 12px}
+.barre i{display:block;height:100%;background:var(--c);border-radius:99px;transition:width .6s cubic-bezier(.2,.9,.3,1.2)}
+.grille{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.geste{background:var(--carte);border:1.5px solid transparent;border-radius:16px;padding:10px 4px 9px;text-align:center;font-size:13px;line-height:1.15;transition:transform .15s, background .2s, border-color .2s;min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.geste .e{font-size:24px;transition:transform .3s}
+.geste:active{transform:scale(.93)}
+.geste.fait{background:color-mix(in srgb,var(--c) 22%,var(--carte));border-color:var(--c)}
+.geste.fait .e{transform:scale(1.15)}
+.geste.fait::after{content:"✓";position:absolute}
+.geste{position:relative}
+.geste.fait::after{top:5px;right:8px;font-size:12px;color:var(--c);font-weight:700}
+
+/* Personnage */
+.scene{position:relative;background:radial-gradient(70% 60% at 50% 55%,#332d78 0%,transparent 70%);border-radius:28px;padding:10px 0 0;text-align:center}
+.scene svg{width:min(78vw,300px);height:auto}
+.titre-perso{font-size:15px;color:var(--or);letter-spacing:.06em;text-transform:uppercase;margin-top:-6px}
+.nom-perso{font-size:28px;margin:4px 0 2px;display:inline-flex;align-items:center;gap:8px}
+.nom-perso button{font-size:16px;opacity:.6}
+.niveau-glob{color:var(--doux);margin-bottom:10px}
+.xp-glob{max-width:300px;margin:0 auto 22px}
+.xp-glob .barre{margin:0 0 6px;height:10px;--c:var(--or)}
+.xp-glob small{color:var(--doux)}
+.stats{display:grid;gap:10px;margin-bottom:22px}
+.stat{background:var(--nuit2);border:1px solid var(--trait);border-radius:18px;padding:12px 14px}
+.stat-l{display:flex;justify-content:space-between;margin-bottom:8px}
+.stat-l b{color:var(--c);font-weight:600}
+.stat .barre{margin:0}
+.badges{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.badge{background:var(--nuit2);border:1px solid var(--trait);border-radius:16px;padding:10px 4px;text-align:center;font-size:11px;color:var(--doux);line-height:1.2}
+.badge .e{font-size:26px;display:block;margin-bottom:4px;filter:grayscale(1) opacity(.35)}
+.badge.ok{color:var(--texte);border-color:var(--or)}
+.badge.ok .e{filter:none}
+h3{font-size:17px;margin:4px 0 10px}
+
+/* Évolution */
+.carte{background:var(--nuit2);border:1px solid var(--trait);border-radius:22px;padding:16px;margin-bottom:14px}
+.carte p.aide{color:var(--doux);font-size:13px;margin:0 0 10px}
+.triangle{display:block;width:100%;max-width:320px;margin:0 auto}
+.carto{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.carto .j{aspect-ratio:1;border-radius:6px;background:#0e0c22;position:relative}
+.carto .j.ajd{outline:1.5px solid var(--or);outline-offset:1px}
+.jours{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;font-size:11px;color:var(--doux);text-align:center;margin-bottom:5px}
+.legende{display:flex;gap:14px;justify-content:center;font-size:13px;color:var(--doux);margin-top:12px;flex-wrap:wrap}
+.legende span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:5px}
+.chiffres{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.chiffres div{background:var(--carte);border-radius:14px;padding:10px 4px}
+.chiffres b{display:block;font-size:24px;color:var(--c);font-weight:600}
+.chiffres small{color:var(--doux);font-size:12px}
+.lien{color:var(--doux);font-size:13px;text-decoration:underline;display:block;margin:26px auto 0}
+
+/* Barre d'onglets */
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:6px;padding:10px 12px calc(env(safe-area-inset-bottom) + 10px);background:rgba(20,18,43,.88);backdrop-filter:blur(14px);border-top:1px solid var(--trait);z-index:10}
+nav button{flex:1;max-width:150px;padding:8px 4px;border-radius:14px;color:var(--doux);font-size:13px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button .e{font-size:22px}
+nav button.active{background:var(--carte);color:var(--texte)}
+
+/* Effets */
+.flotte{position:fixed;pointer-events:none;font-weight:700;font-size:18px;z-index:30;animation:flotte 1s ease-out forwards;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+@keyframes flotte{to{transform:translateY(-60px);opacity:0}}
+.etincelle{position:fixed;width:8px;height:8px;border-radius:50%;pointer-events:none;z-index:29;animation:eclat .7s ease-out forwards}
+@keyframes eclat{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.voile{position:fixed;inset:0;background:rgba(8,6,24,.75);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:40;padding:24px}
+.voile.ouvert{display:flex;animation:entre .3s}
+.modale{background:var(--nuit2);border:1px solid var(--or);border-radius:28px;padding:26px 22px;text-align:center;max-width:340px;width:100%}
+.modale .gros{font-size:56px;animation:pulse 1.2s ease-in-out infinite}
+.modale h2{font-size:26px;margin:8px 0;color:var(--or)}
+.modale p{color:var(--doux);margin:0 0 18px;line-height:1.4}
+.modale input{width:100%;font:inherit;font-size:18px;padding:12px 14px;border-radius:14px;border:1px solid var(--trait);background:var(--carte);color:var(--texte);margin-bottom:14px;text-align:center}
+.btn{background:var(--or);color:#2a1d00;font-weight:600;padding:12px 24px;border-radius:99px;font-size:16px}
+@keyframes pulse{50%{transform:scale(1.12)}}
+
+/* Le personnage respire */
+.respire{animation:respire 3.6s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes respire{50%{transform:translateY(-4px) scaleY(1.015)}}
+.aura{animation:tourne 18s linear infinite;transform-origin:150px 150px}
+.aura.inv{animation-direction:reverse;animation-duration:26s}
+@keyframes tourne{to{transform:rotate(360deg)}}
+.cligne{animation:cligne 5s infinite;transform-origin:center;transform-box:fill-box}
+@keyframes cligne{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.lueur{animation:lueur 2.8s ease-in-out infinite}
+@keyframes lueur{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <!-- AUJOURD'HUI -->
+  <section class="vue active" id="v-jour">
+    <div class="entete">
+      <svg class="mini-perso" viewBox="0 0 300 300" id="mini"></svg>
+      <div class="t"><h1 id="salut">Bonjour</h1><p id="date"></p></div>
+      <div class="pastille-xp" id="xp-jour">+0 XP</div>
+    </div>
+    <div class="phrase" id="phrase"></div>
+    <div id="alertes"></div>
+    <div id="blocs"></div>
+  </section>
+
+  <!-- PERSONNAGE -->
+  <section class="vue" id="v-perso">
+    <div class="scene"><svg viewBox="0 0 300 300" id="grand"></svg></div>
+    <div style="text-align:center">
+      <div class="titre-perso" id="titre"></div>
+      <div class="nom-perso"><span id="nom"></span><button id="renommer" aria-label="Renommer">✏️</button></div>
+      <div class="niveau-glob" id="niv-glob"></div>
+      <div class="xp-glob"><div class="barre"><i id="xp-glob-b"></i></div><small id="xp-glob-t"></small></div>
+    </div>
+    <div class="stats" id="stats"></div>
+    <h3>Succès</h3>
+    <div class="badges" id="badges"></div>
+    <button class="lien" id="reset">Recommencer à zéro</button>
+  </section>
+
+  <!-- ÉVOLUTION -->
+  <section class="vue" id="v-evo">
+    <div class="carte">
+      <h3>Ton équilibre</h3>
+      <p class="aide">Sur les 14 derniers jours. Plus le triangle est rond et grand, plus tu avances sur tous les fronts.</p>
+      <svg class="triangle" viewBox="0 0 320 290" id="triangle"></svg>
+    </div>
+    <div class="carte">
+      <h3>Tes 5 dernières semaines</h3>
+      <p class="aide">Chaque case est un jour. Sa couleur dit quel bloc tu as nourri.</p>
+      <div class="jours"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+      <div class="carto" id="carto"></div>
+      <div class="legende"><span style="--c:var(--corps)">Corps</span><span style="--c:var(--esprit)">Esprit</span><span style="--c:var(--ame)">Âme</span></div>
+    </div>
+    <div class="carte">
+      <h3>Depuis le début</h3>
+      <div class="chiffres" id="chiffres"></div>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button class="active" data-v="v-jour"><span class="e">☀️</span>Aujourd'hui</button>
+  <button data-v="v-perso"><span class="e">🧙</span>Personnage</button>
+  <button data-v="v-evo"><span class="e">📈</span>Évolution</button>
+</nav>
+
+<div class="voile" id="voile"><div class="modale" id="modale"></div></div>
+
+<script>
+/* ---------- Contenu du jeu ---------- */
+const BLOCS = [
+  {id:'corps', nom:'Corps', emo:'💪', c:'var(--corps)', hex:'#ff7a59', gestes:[
+    ['sport','Sport','🏃'],['sommeil','Bien dormi','😴'],['alim','Bien mangé','🥗'],
+    ['eau','Hydratation','💧'],['marche','Marche','🚶'],['etire','Étirements','🤸']]},
+  {id:'esprit', nom:'Esprit', emo:'🧠', c:'var(--esprit)', hex:'#4fb3ff', gestes:[
+    ['lecture','Lecture','📖'],['appris','Appris un truc','🎓'],['focus','Travail profond','🎯'],
+    ['creer','Créativité','🎨'],['ecrans','Écrans maîtrisés','📵'],['orga','Journée organisée','🗂️']]},
+  {id:'ame', nom:'Âme', emo:'✨', c:'var(--ame)', hex:'#b68cff', gestes:[
+    ['medit','Méditation','🧘'],['gratitude','Gratitude','🙏'],['liens','Moment partagé','🤝'],
+    ['nature','Contemplation','🌅'],['journal','Journal','📓'],['bonte','Acte de bonté','💛']]},
+];
+const MONTEE = {corps:'Ton personnage grandit et prend de la force.', esprit:"Son halo s'illumine un peu plus.", ame:'Son aura rayonne plus loin.'};
+const XP_GESTE = 10, XP_HARMONIE = 15;   // harmonie = les 3 blocs nourris le même jour
+const TITRES = [[1,'Étincelle'],[3,'Pousse'],[6,'Explorateur'],[10,'Voyageur'],[15,'Gardien'],[22,'Sage'],[30,'Lumière']];
+const PHRASES = [
+  "Pas besoin de tout faire. <b>Un seul geste</b> aujourd'hui, c'est déjà avancer.",
+  "Le but n'est pas d'être parfait, c'est d'être <b>un peu meilleur qu'hier</b>.",
+  "Hier ne compte plus. <b>Aujourd'hui</b> est une nouvelle partie.",
+  "1 % de mieux chaque jour, c'est <b>37 fois mieux</b> en un an.",
+  "Écoute ce dont tu as besoin aujourd'hui : <b>corps, esprit ou âme</b> ?",
+  "Les petits gestes répétés font les <b>grandes transformations</b>.",
+  "Tu n'as rien raté. Tu reprends <b>là où tu en es</b>.",
+];
+
+/* ---------- Données ---------- */
+const CLE = 'jeu-de-la-vie-v1';
+let S = charger();
+function charger(){
+  try{ const s = JSON.parse(localStorage.getItem(CLE)); if(s && s.journal) return s; }catch(e){}
+  return {nom:'', debut:jour(0), journal:{}};
+}
+function sauver(){ localStorage.setItem(CLE, JSON.stringify(S)); }
+function jour(decalage, base){ const d = base ? new Date(base+'T12:00') : new Date(); d.setDate(d.getDate()+decalage); return d.toLocaleDateString('sv'); }
+const AJD = () => jour(0);
+const blocDe = g => g.split('.')[0];
+
+/* ---------- Calculs ---------- */
+function xpParBloc(){
+  const xp = {corps:0, esprit:0, ame:0}; let harmonie = 0;
+  for(const [, gestes] of Object.entries(S.journal)){
+    const touches = new Set();
+    for(const g of gestes){ xp[blocDe(g)] += XP_GESTE; touches.add(blocDe(g)); }
+    if(touches.size === 3) harmonie += XP_HARMONIE;
+  }
+  return {xp, harmonie, total: xp.corps + xp.esprit + xp.ame + harmonie};
+}
+// Niveau n atteint à k·(n-1)·n XP : chaque niveau demande un peu plus que le précédent.
+function niveau(xp, k){ let n = 1; while(k*n*(n+1) <= xp) n++; const bas = k*(n-1)*n, haut = k*n*(n+1); return {n, part:(xp-bas)/(haut-bas), reste:haut-xp}; }
+const nivBloc = xp => niveau(xp, 25);
+const nivGlob = xp => niveau(xp, 60);
+const titreDe = n => TITRES.filter(t => n >= t[0]).pop()[1];
+function joursDepuis(bloc){
+  for(let i = 0; i < 400; i++){ const g = S.journal[jour(-i)]; if(g && g.some(x => blocDe(x) === bloc)) return i; }
+  return null;
+}
+function compte14(){
+  const c = {corps:0, esprit:0, ame:0};
+  for(let i = 0; i < 14; i++) for(const g of (S.journal[jour(-i)]||[])) c[blocDe(g)]++;
+  return c;
+}
+function anciennete(){ return Math.round((new Date(AJD()) - new Date(S.debut)) / 864e5); }
+
+/* ---------- Personnage (SVG) ---------- */
+function dessinPerso(L, p){
+  // L = niveaux {corps, esprit, ame, glob}
+  const taille = Math.min(1 + (L.corps-1)*0.045, 1.4);   // le corps grandit
+  const r = 62 * taille;
+  const cy = 178 - (r-62)*0.4;
+  const lueurEsprit = Math.min(0.25 + L.esprit*0.08, 1);   // l'esprit illumine
+  const anneaux = Math.min(Math.floor((L.ame+1)/2), 4);    // l'âme rayonne
+  const etoiles = Math.min(L.esprit-1, 5);
+  let s = `<defs>
+    <radialGradient id="${p}gCorps" cx="40%" cy="35%"><stop offset="0" stop-color="#ffb199"/><stop offset=".7" stop-color="#ff7a59"/><stop offset="1" stop-color="#e2503a"/></radialGradient>
+    <radialGradient id="${p}gHalo"><stop offset="0" stop-color="#4fb3ff" stop-opacity=".9"/><stop offset="1" stop-color="#4fb3ff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="${p}gAme"><stop offset=".55" stop-color="#b68cff" stop-opacity="0"/><stop offset=".8" stop-color="#b68cff" stop-opacity=".25"/><stop offset="1" stop-color="#b68cff" stop-opacity="0"/></radialGradient>
+  </defs>`;
+  // Âme : aura + anneaux qui tournent
+  s += `<circle cx="150" cy="${cy}" r="${r+40+anneaux*8}" fill="url(#${p}gAme)" class="lueur"/>`;
+  for(let i = 0; i < anneaux; i++){
+    const rr = r + 18 + i*13;
+    s += `<g class="aura ${i%2?'inv':''}" style="transform-origin:150px ${cy}px"><circle cx="150" cy="${cy}" r="${rr}" fill="none" stroke="#b68cff" stroke-opacity="${.55-i*.1}" stroke-width="2" stroke-dasharray="${4+i*3} ${10+i*4}"/><circle cx="${150+rr}" cy="${cy}" r="4" fill="#e3d2ff"/></g>`;
+  }
+  // Esprit : halo et étoiles au-dessus de la tête
+  s += `<circle cx="150" cy="${cy-r-6}" r="${34+L.esprit*2}" fill="url(#${p}gHalo)" opacity="${lueurEsprit}" class="lueur"/>`;
+  for(let i = 0; i < etoiles; i++){
+    const a = Math.PI*(1.15 + i*0.7/Math.max(etoiles-1,1)) ; const d = r + 26;
+    const x = 150 + Math.cos(a)*d*(etoiles>1?1:0), y = cy - r - 10 + (etoiles>1? Math.sin(a)*14 : -14);
+    s += `<text x="${x}" y="${y}" font-size="14" text-anchor="middle" class="lueur" style="animation-delay:${i*.4}s">⭐</text>`;
+  }
+  // Corps
+  s += `<g class="respire">`;
+  s += `<ellipse cx="150" cy="${cy+r+8}" rx="${r*.8}" ry="8" fill="#000" opacity=".25"/>`;
+  s += `<path d="M ${150-r} ${cy} a ${r} ${r} 0 0 1 ${2*r} 0 v ${r*.35} q 0 ${r*.65} ${-r} ${r*.65} q ${-r} 0 ${-r} ${-r*.65} z" fill="url(#${p}gCorps)"/>`;
+  // Petits bras dès le niveau Corps 3
+  if(L.corps >= 3) s += `<ellipse cx="${150-r-4}" cy="${cy+r*.35}" rx="10" ry="16" fill="#ff8f70" transform="rotate(20 ${150-r-4} ${cy+r*.35})"/><ellipse cx="${150+r+4}" cy="${cy+r*.35}" rx="10" ry="16" fill="#ff8f70" transform="rotate(-20 ${150+r+4} ${cy+r*.35})"/>`;
+  // Visage
+  s += `<g class="cligne"><ellipse cx="${150-r*.32}" cy="${cy-4}" rx="7" ry="10" fill="#2a1a3d"/><ellipse cx="${150+r*.32}" cy="${cy-4}" rx="7" ry="10" fill="#2a1a3d"/></g>`;
+  s += `<circle cx="${150-r*.32+2.5}" cy="${cy-8}" r="2.6" fill="#fff"/><circle cx="${150+r*.32+2.5}" cy="${cy-8}" r="2.6" fill="#fff"/>`;
+  s += `<ellipse cx="${150-r*.55}" cy="${cy+12}" rx="9" ry="5" fill="#ff5a7a" opacity=".45"/><ellipse cx="${150+r*.55}" cy="${cy+12}" rx="9" ry="5" fill="#ff5a7a" opacity=".45"/>`;
+  s += `<path d="M ${150-11} ${cy+12} q 11 ${10+Math.min(L.glob,8)} 22 0" stroke="#2a1a3d" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  // Accessoires selon le rang
+  if(L.glob >= 3) s += `<path d="M150 ${cy-r+2} q -6 -22 6 -30 q -2 14 8 16" fill="#7ed957" stroke="#4fa83a" stroke-width="2"/>`; // pousse
+  if(L.glob >= 10) s += `<path d="M ${150-24} ${cy-r-2} l 8 -20 l 8 12 l 8 -18 l 8 18 l 8 -12 l 8 20 z" fill="#ffd166" stroke="#e0a91f" stroke-width="2" transform="translate(-4 -6)"/>`; // couronne
+  s += `</g>`;
+  return s;
+}
+
+/* ---------- Rendu ---------- */
+let niveauxAvant = null;
+function rendre(){
+  const {xp, harmonie, total} = xpParBloc();
+  const L = {corps:nivBloc(xp.corps).n, esprit:nivBloc(xp.esprit).n, ame:nivBloc(xp.ame).n, glob:nivGlob(total).n};
+  document.getElementById('mini').innerHTML = dessinPerso(L, 'm');
+  document.getElementById('grand').innerHTML = dessinPerso(L, 'g');
+
+  // En-tête
+  const h = new Date().getHours();
+  const nom = S.nom || 'toi';
+  document.getElementById('salut').textContent = (h < 5 || h >= 18 ? 'Bonsoir ' : 'Bonjour ') + nom;
+  document.getElementById('date').textContent = new Date().toLocaleDateString('fr-FR',{weekday:'long', day:'numeric', month:'long'});
+  const aujourdhui = S.journal[AJD()] || [];
+  const harmonieJour = new Set(aujourdhui.map(blocDe)).size === 3;
+  document.getElementById('xp-jour').textContent = `+${aujourdhui.length*XP_GESTE + (harmonieJour?XP_HARMONIE:0)} XP`;
+  const n = Math.floor(new Date(AJD()) / 864e5);
+  document.getElementById('phrase').innerHTML = harmonieJour
+    ? "🌈 <b>Journée harmonieuse !</b> Corps, esprit et âme nourris aujourd'hui : +15 XP bonus."
+    : PHRASES[n % PHRASES.length];
+
+  // Alertes douces : un bloc oublié depuis longtemps, ou trop peu présent sur 14 jours
+  const al = [];
+  const age = anciennete();
+  const c14 = compte14(), tot14 = c14.corps + c14.esprit + c14.ame;
+  for(const b of BLOCS){
+    const j = joursDepuis(b.id);
+    const oubli = j === null ? age : j;
+    if(oubli >= 7 && age >= 7){
+      al.push(`<div class="alerte" style="border-color:${b.hex};background:${b.hex}1f"><span class="ico">${b.emo}</span><div>Ton <b>${b.nom}</b> t'attend depuis ${j===null?'le début':oubli+' jours'}.<small>Pas de pression : un seul petit geste suffit pour le réveiller.</small></div></div>`);
+    } else if(tot14 >= 12 && c14[b.id]/tot14 < 0.12){
+      al.push(`<div class="alerte" style="border-color:${b.hex};background:${b.hex}14"><span class="ico">⚖️</span><div>Ces deux dernières semaines, ton <b>${b.nom}</b> est un peu en retrait.<small>Il ne représente que ${Math.round(c14[b.id]/tot14*100)} % de tes gestes. Et si tu lui donnais un peu d'attention ?</small></div></div>`);
+    }
+  }
+  document.getElementById('alertes').innerHTML = al.join('');
+
+  // Blocs du jour
+  document.getElementById('blocs').innerHTML = BLOCS.map(b => {
+    const nv = nivBloc(xp[b.id]);
+    return `<div class="bloc" style="--c:${b.c}">
+      <div class="bloc-tete"><span class="emo">${b.emo}</span><h2>${b.nom}</h2><span class="niv">niveau <b>${nv.n}</b></span></div>
+      <div class="barre"><i style="width:${nv.part*100}%"></i></div>
+      <div class="grille">${b.gestes.map(([id, lib, e]) => {
+        const cle = b.id+'.'+id, fait = aujourdhui.includes(cle);
+        return `<button class="geste ${fait?'fait':''}" data-g="${cle}"><span class="e">${e}</span>${lib}</button>`;
+      }).join('')}</div></div>`;
+  }).join('');
+
+  // Personnage
+  const g = nivGlob(total);
+  document.getElementById('titre').textContent = titreDe(g.n);
+  document.getElementById('nom').textContent = S.nom || 'Ton personnage';
+  document.getElementById('niv-glob').textContent = `Niveau ${g.n} · ${total} XP au total`;
+  document.getElementById('xp-glob-b').style.width = g.part*100 + '%';
+  document.getElementById('xp-glob-t').textContent = `Encore ${g.reste} XP avant le niveau ${g.n+1}`;
+  const effets = {corps:'fait grandir ton personnage', esprit:'allume son halo et ses étoiles', ame:'fait briller son aura'};
+  document.getElementById('stats').innerHTML = BLOCS.map(b => {
+    const nv = nivBloc(xp[b.id]);
+    return `<div class="stat" style="--c:${b.c}"><div class="stat-l"><span>${b.emo} ${b.nom} · <b>niv. ${nv.n}</b></span><small style="color:var(--doux)">${effets[b.id]}</small></div><div class="barre"><i style="width:${nv.part*100}%"></i></div></div>`;
+  }).join('');
+
+  // Succès
+  const jours = Object.keys(S.journal).filter(d => S.journal[d].length);
+  const harmonieux = jours.filter(d => new Set(S.journal[d].map(blocDe)).size === 3).length;
+  const nbGestes = jours.reduce((a, d) => a + S.journal[d].length, 0);
+  const BADGES = [
+    ['🌱','Premier pas', nbGestes >= 1], ['🌈','1re harmonie', harmonieux >= 1],
+    ['📅','7 jours actifs', jours.length >= 7], ['🔥','50 gestes', nbGestes >= 50],
+    ['⚖️','10 harmonies', harmonieux >= 10], ['🏔️','Niveau 5', g.n >= 5],
+    ['💯','100 gestes', nbGestes >= 100], ['👑','Niveau 10', g.n >= 10],
+  ];
+  document.getElementById('badges').innerHTML = BADGES.map(([e, l, ok]) => `<div class="badge ${ok?'ok':''}"><span class="e">${e}</span>${l}</div>`).join('');
+
+  // Évolution
+  rendreTriangle(c14);
+  rendreCarto();
+  document.getElementById('chiffres').innerHTML =
+    `<div style="--c:var(--or)"><b>${jours.length}</b><small>jours actifs</small></div>
+     <div style="--c:var(--esprit)"><b>${nbGestes}</b><small>gestes</small></div>
+     <div style="--c:var(--ame)"><b>${harmonieux}</b><small>jours harmonieux</small></div>`;
+
+  // Montée de niveau ?
+  if(niveauxAvant){
+    if(L.glob > niveauxAvant.glob) feter('🎉', `Niveau ${L.glob} !`, `Ton personnage devient <b style="color:var(--or)">${titreDe(L.glob)}</b>. Continue comme ça, à ton rythme.`);
+    else for(const b of BLOCS) if(L[b.id] > niveauxAvant[b.id]) { feter(b.emo, `${b.nom} niveau ${L[b.id]}`, MONTEE[b.id]); break; }
+  }
+  niveauxAvant = L;
+}
+
+function rendreTriangle(c){
+  const max = Math.max(c.corps, c.esprit, c.ame, 6);
+  const cx = 160, cy = 160, R = 110;
+  const ang = [-90, 30, 150].map(a => a*Math.PI/180);
+  const pt = (i, f) => [cx + Math.cos(ang[i])*R*f, cy + Math.sin(ang[i])*R*f];
+  let s = '';
+  for(const f of [1/3, 2/3, 1]) s += `<polygon points="${[0,1,2].map(i => pt(i,f).join(',')).join(' ')}" fill="none" stroke="#38336b" stroke-width="1.5"/>`;
+  const v = [c.corps, c.esprit, c.ame].map(x => Math.max(x/max, .04));
+  s += `<polygon points="${v.map((f,i) => pt(i,f).join(',')).join(' ')}" fill="#ffd16633" stroke="#ffd166" stroke-width="2.5" stroke-linejoin="round" style="transition:all .6s"/>`;
+  const lib = [['💪 Corps','#ff7a59',c.corps],['🧠 Esprit','#4fb3ff',c.esprit],['✨ Âme','#b68cff',c.ame]];
+  lib.forEach(([l, col, n], i) => {
+    const [x, y] = pt(i, 1); s += `<circle cx="${pt(i,v[i])[0]}" cy="${pt(i,v[i])[1]}" r="5" fill="${col}"/>`;
+    const dy = i === 0 ? -14 : 26;
+    s += `<text x="${x}" y="${y+dy}" fill="${col}" font-size="15" font-weight="600" text-anchor="middle" font-family="Fredoka">${l} · ${n}</text>`;
+  });
+  document.getElementById('triangle').innerHTML = s;
+}
+
+function rendreCarto(){
+  const auj = new Date(AJD()+'T12:00');
+  const lundi = (auj.getDay()+6)%7;           // jours écoulés depuis lundi
+  const debut = -(lundi + 28);                // 5 semaines, lignes du lundi au dimanche
+  let h = '';
+  for(let i = 0; i < 35; i++){
+    const d = jour(debut+i), g = S.journal[d] || [], futur = debut+i > 0;
+    const parts = BLOCS.filter(b => g.some(x => blocDe(x) === b.id)).map(b => b.hex);
+    let fond = '#0e0c22';
+    if(parts.length === 1) fond = parts[0];
+    else if(parts.length > 1) fond = `conic-gradient(${parts.map((p, k) => `${p} ${k*100/parts.length}% ${(k+1)*100/parts.length}%`).join(',')})`;
+    const intensite = Math.min(0.35 + g.length*0.1, 1);
+    h += `<div class="j ${d===AJD()?'ajd':''}" title="${d} · ${g.length} gestes" style="background:${fond};opacity:${futur?.25:(g.length?intensite:1)}"></div>`;
+  }
+  document.getElementById('carto').innerHTML = h;
+}
+
+/* ---------- Interactions ---------- */
+document.getElementById('blocs').addEventListener('click', e => {
+  const btn = e.target.closest('.geste'); if(!btn) return;
+  const cle = btn.dataset.g, j = AJD();
+  const liste = S.journal[j] || (S.journal[j] = []);
+  const i = liste.indexOf(cle);
+  const b = BLOCS.find(x => x.id === blocDe(cle));
+  if(i >= 0){ liste.splice(i, 1); }
+  else {
+    const avant = new Set(liste.map(blocDe)).size;
+    liste.push(cle);
+    const r = btn.getBoundingClientRect();
+    flotter(`+${XP_GESTE} XP`, b.hex, r.left + r.width/2, r.top);
+    eclater(b.hex, r.left + r.width/2, r.top + r.height/2);
+    if(avant === 2 && new Set(liste.map(blocDe)).size === 3) setTimeout(() => flotter('🌈 Harmonie +15', '#ffd166', innerWidth/2, r.top - 30), 350);
+    navigator.vibrate?.(15);
+  }
+  sauver(); rendre();
+});
+
+function flotter(txt, col, x, y){
+  const d = document.createElement('div'); d.className = 'flotte'; d.textContent = txt;
+  d.style.cssText = `left:${x}px;top:${y}px;color:${col};transform:translateX(-50%)`;
+  d.style.translate = '-50% 0';
+  document.body.appendChild(d); setTimeout(() => d.remove(), 1000);
+}
+function eclater(col, x, y){
+  for(let i = 0; i < 10; i++){
+    const p = document.createElement('div'); p.className = 'etincelle';
+    const a = Math.random()*Math.PI*2, d = 30 + Math.random()*40;
+    p.style.cssText = `left:${x}px;top:${y}px;background:${col};--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px`;
+    document.body.appendChild(p); setTimeout(() => p.remove(), 700);
+  }
+}
+const voile = document.getElementById('voile'), modale = document.getElementById('modale');
+function feter(e, titre, texte){
+  modale.innerHTML = `<div class="gros">${e}</div><h2>${titre}</h2><p>${texte}</p><button class="btn" onclick="voile.classList.remove('ouvert')">Trop bien</button>`;
+  voile.classList.add('ouvert');
+  for(let i = 0; i < 4; i++) setTimeout(() => eclater(['#ffd166','#ff7a59','#4fb3ff','#b68cff'][i], innerWidth/2, innerHeight/2 - 60), i*150);
+}
+function demanderNom(premiere){
+  modale.innerHTML = `<div class="gros">🌱</div><h2>${premiere ? 'Bienvenue dans le jeu' : 'Renommer'}</h2>
+    <p>${premiere ? "Ici, on ne perd jamais de points. Chaque petit geste pour ton corps, ton esprit ou ton âme fait évoluer ton personnage." : ''} Comment tu t'appelles ?</p>
+    <input id="champ-nom" maxlength="20" placeholder="Ton prénom" value="${S.nom||''}"><button class="btn" id="ok-nom">${premiere ? "C'est parti" : 'Valider'}</button>`;
+  voile.classList.add('ouvert');
+  const ok = () => { S.nom = document.getElementById('champ-nom').value.trim(); sauver(); voile.classList.remove('ouvert'); rendre(); };
+  document.getElementById('ok-nom').onclick = ok;
+  document.getElementById('champ-nom').onkeydown = e => e.key === 'Enter' && ok();
+}
+document.getElementById('renommer').onclick = () => demanderNom(false);
+document.getElementById('reset').onclick = () => {
+  if(confirm('Tout effacer et recommencer depuis le niveau 1 ?')){ localStorage.removeItem(CLE); S = charger(); niveauxAvant = null; rendre(); demanderNom(true); }
+};
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button, .vue').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); document.getElementById(b.dataset.v).classList.add('active');
+  scrollTo(0, 0);
+});
+
+/* ---------- Démo : ?demo remplit 3 semaines de faux historique ---------- */
+if(location.search.includes('demo')){
+  S = {nom:'Alex', debut:jour(-24), journal:{}};
+  const tous = BLOCS.flatMap(b => b.gestes.map(g => b.id+'.'+g[0]));
+  for(let i = 24; i >= 1; i--){
+    const n = (i*7)%5 + 2, g = [];
+    for(let k = 0; k < n; k++){
+      let c = tous[(i*11 + k*5) % tous.length];
+      if(i < 10 && c.startsWith('ame')) continue; // l'âme délaissée depuis 9 jours
+      if(!g.includes(c)) g.push(c);
+    }
+    if(i % 6 !== 0) S.journal[jour(-i)] = g;
+  }
+  S.journal[jour(0)] = ['corps.sport','esprit.lecture'];
+}
+
+rendre();
+if(!S.nom && !location.search.includes('demo')) demanderNom(true);
+</script>
+</body>
+</html>
