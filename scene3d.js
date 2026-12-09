@@ -254,7 +254,7 @@ function ame(){
   for(let i = 0; i < P.length; i += 3){
     const x = P[i], y = P[i+1], z = P[i+2], zc = y < -.22 ? .25 : 0;
     const bord = 1 - Math.min(1, Math.abs(z - zc)/.17);
-    const c = C(0x7b4dff).lerp(C(0xeee6ff), Math.min(1, Math.max(0, y + .15)*.55 + bord*.35)).multiplyScalar(.14 + bord*.5 + Math.random()*.1);
+    const c = C(0x7b4dff).lerp(C(0xd8c8ff), Math.min(1, Math.max(0, y + .15)*.2 + bord*.4)).multiplyScalar(.14 + bord*.5 + Math.random()*.1);
     cols.push(c.r, c.g, c.b);
   }
   perso.add(nuage(P, cols, .034));
