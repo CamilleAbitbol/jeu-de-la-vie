@@ -472,7 +472,7 @@ function demanderNom(premiere){
   voile.classList.add('ouvert');
   const ok = () => { S.nom = document.getElementById('champ-nom').value.trim(); sauver(); voile.classList.remove('ouvert'); rendre(); };
   document.getElementById('ok-nom').onclick = ok;
-  document.getElementById('champ-nom').onkeydown = e => e.key === 'Enter' && ok();
+  document.getElementById('champ-nom').onkeydown = e => { if(e.key === 'Enter') ok(); };
 }
 document.getElementById('renommer').onclick = () => demanderNom(false);
 document.getElementById('reset').onclick = () => {
