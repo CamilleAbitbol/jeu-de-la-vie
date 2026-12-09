@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#14122b">
+<meta name="theme-color" content="#070616">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Le Jeu de la Vie</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icone.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Fredoka:wght@400;500;600;700&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
 <style>
 :root{
   --nuit:#14122b; --nuit2:#1e1b3d; --carte:#262250; --trait:#38336b;
@@ -131,22 +131,64 @@ nav button.active{background:var(--carte);color:var(--texte)}
 @keyframes cligne{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
 .lueur{animation:lueur 2.8s ease-in-out infinite}
 @keyframes lueur{50%{opacity:.45}}
+
+/* ---------- Accueil 3D ---------- */
+#toile{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block;transition:opacity .5s}
+body:not(.accueil) #toile{opacity:0;pointer-events:none}
+body.accueil{background:#070616}
+.accueil-ui{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 84px);pointer-events:none}
+body:not(.accueil) .accueil-ui{display:none}
+.accueil-ui .haut{display:flex;align-items:center;justify-content:space-between;pointer-events:auto}
+.accueil-ui .haut h1{font-size:17px;font-weight:500;color:var(--doux)}
+.accueil-ui .haut h1 b{color:var(--texte);font-weight:600}
+.trio{flex:1;display:flex;flex-direction:column}
+.zone{flex:1;display:flex;flex-direction:column;justify-content:center;pointer-events:auto;text-align:left;padding:0 4px;position:relative}
+.zone[data-cote="g"]{align-items:flex-end;text-align:right}
+.zone .mot{font-family:Cinzel,serif;font-weight:600;font-size:clamp(30px,9vw,44px);letter-spacing:.2em;line-height:1;
+  background:linear-gradient(180deg,#fff 10%,var(--c) 120%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 14px var(--c)) drop-shadow(0 0 2px rgba(0,0,0,.6));animation:souffle 5s ease-in-out infinite}
+.zone[data-bloc="esprit"] .mot{animation-delay:-1.6s}.zone[data-bloc="ame"] .mot{animation-delay:-3.2s}
+@keyframes souffle{50%{filter:drop-shadow(0 0 22px var(--c)) drop-shadow(0 0 2px rgba(0,0,0,.6))}}
+.zone .trait-mot{width:46px;height:2px;margin-top:12px;background:var(--c);box-shadow:0 0 10px var(--c);border-radius:2px;opacity:.8}
+.zone .appel{margin-top:10px;font-size:12.5px;color:var(--texte);background:rgba(10,8,30,.55);border:1px solid var(--c);border-radius:99px;padding:4px 10px 4px 8px;display:inline-flex;align-items:center;gap:6px;backdrop-filter:blur(4px)}
+.zone .appel i{width:7px;height:7px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);animation:pulse 1.6s infinite}
+.zone:active .mot{transform:scale(.96)}
+
+/* ---------- Panneau d'un bloc ---------- */
+.panneau{position:fixed;inset:0;z-index:20;overflow-y:auto;background:radial-gradient(120% 55% at 50% 0%,color-mix(in srgb,var(--c) 38%,#070616) 0%,#0b0920 55%);
+  transform:translateY(100%);transition:transform .55s cubic-bezier(.2,.85,.2,1);padding:calc(env(safe-area-inset-top) + 18px) 16px 40px}
+.panneau.ouvert{transform:none}
+.panneau .fermer{position:sticky;top:0;float:right;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);font-size:18px;z-index:2}
+.panneau .tete{text-align:center;padding:26px 0 18px;clear:both}
+.panneau .tete .mot{font-family:Cinzel,serif;font-weight:600;font-size:42px;letter-spacing:.2em;color:#fff;text-shadow:0 0 24px var(--c)}
+.panneau .tete .niv{color:var(--doux);margin-top:6px}
+.panneau .tete .niv b{color:var(--c)}
+.panneau .tete .barre{max-width:260px;margin:12px auto 0}
+.panneau .grille{gap:10px}
+.panneau .geste{min-height:96px;font-size:14px;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.08);backdrop-filter:blur(6px)}
+.panneau .geste .e{font-size:30px}
+.panneau .geste.fait{background:color-mix(in srgb,var(--c) 28%,transparent);border-color:var(--c);box-shadow:0 0 18px -4px var(--c)}
+.panneau .phrase{margin-top:18px;background:rgba(255,255,255,.05)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body class="accueil">
+<canvas id="toile"></canvas>
+<div class="accueil-ui">
+  <div class="haut"><h1 id="salut">Bonjour</h1><div class="pastille-xp" id="xp-jour">+0 XP</div></div>
+  <div class="trio">
+    <button class="zone" data-bloc="corps" data-cote="d" style="--c:var(--corps)"><span class="mot">CORPS</span><span class="trait-mot"></span></button>
+    <button class="zone" data-bloc="esprit" data-cote="g" style="--c:var(--esprit)"><span class="mot">ESPRIT</span><span class="trait-mot"></span></button>
+    <button class="zone" data-bloc="ame" data-cote="d" style="--c:var(--ame)"><span class="mot">ÂME</span><span class="trait-mot"></span></button>
+  </div>
+</div>
+<div class="panneau" id="panneau">
+  <button class="fermer" id="fermer" aria-label="Fermer">✕</button>
+  <div id="blocs"></div>
+</div>
 <main>
-  <!-- AUJOURD'HUI -->
-  <section class="vue active" id="v-jour">
-    <div class="entete">
-      <svg class="mini-perso" viewBox="0 0 300 300" id="mini"></svg>
-      <div class="t"><h1 id="salut">Bonjour</h1><p id="date"></p></div>
-      <div class="pastille-xp" id="xp-jour">+0 XP</div>
-    </div>
-    <div class="phrase" id="phrase"></div>
-    <div id="alertes"></div>
-    <div id="blocs"></div>
-  </section>
+  <!-- AUJOURD'HUI : l'accueil 3D vit en dehors de <main> -->
+  <section class="vue active" id="v-jour"></section>
 
   <!-- PERSONNAGE -->
   <section class="vue" id="v-perso">
@@ -302,52 +344,60 @@ function dessinPerso(L, p){
 }
 
 /* ---------- Rendu ---------- */
-let niveauxAvant = null;
+let niveauxAvant = null, blocOuvert = null;
 function rendre(){
   const {xp, harmonie, total} = xpParBloc();
   const L = {corps:nivBloc(xp.corps).n, esprit:nivBloc(xp.esprit).n, ame:nivBloc(xp.ame).n, glob:nivGlob(total).n};
-  document.getElementById('mini').innerHTML = dessinPerso(L, 'm');
   document.getElementById('grand').innerHTML = dessinPerso(L, 'g');
 
   // En-tête
   const h = new Date().getHours();
   const nom = S.nom || 'toi';
-  document.getElementById('salut').textContent = (h < 5 || h >= 18 ? 'Bonsoir ' : 'Bonjour ') + nom;
-  document.getElementById('date').textContent = new Date().toLocaleDateString('fr-FR',{weekday:'long', day:'numeric', month:'long'});
+  document.getElementById('salut').innerHTML = (h < 5 || h >= 18 ? 'Bonsoir ' : 'Bonjour ') + `<b>${nom}</b>`;
   const aujourdhui = S.journal[AJD()] || [];
   const harmonieJour = new Set(aujourdhui.map(blocDe)).size === 3;
   document.getElementById('xp-jour').textContent = `+${aujourdhui.length*XP_GESTE + (harmonieJour?XP_HARMONIE:0)} XP`;
   const n = Math.floor(new Date(AJD()) / 864e5);
-  document.getElementById('phrase').innerHTML = harmonieJour
+  const phrase = harmonieJour
     ? "🌈 <b>Journée harmonieuse !</b> Corps, esprit et âme nourris aujourd'hui : +15 XP bonus."
     : PHRASES[n % PHRASES.length];
 
   // Alertes douces : un bloc oublié depuis longtemps, ou trop peu présent sur 14 jours
-  const al = [];
+  const al = {}, appels = {};
   const age = anciennete();
   const c14 = compte14(), tot14 = c14.corps + c14.esprit + c14.ame;
   for(const b of BLOCS){
     const j = joursDepuis(b.id);
     const oubli = j === null ? age : j;
     if(oubli >= 7 && age >= 7){
-      al.push(`<div class="alerte" style="border-color:${b.hex};background:${b.hex}1f"><span class="ico">${b.emo}</span><div>Ton <b>${b.nom}</b> t'attend depuis ${j===null?'le début':oubli+' jours'}.<small>Pas de pression : un seul petit geste suffit pour le réveiller.</small></div></div>`);
+      appels[b.id] = `t'attend depuis ${j===null?'le début':oubli+' jours'}`;
+      al[b.id] = (`<div class="alerte" style="border-color:${b.hex};background:${b.hex}1f"><span class="ico">${b.emo}</span><div>Ton <b>${b.nom}</b> t'attend depuis ${j===null?'le début':oubli+' jours'}.<small>Pas de pression : un seul petit geste suffit pour le réveiller.</small></div></div>`);
     } else if(tot14 >= 12 && c14[b.id]/tot14 < 0.12){
-      al.push(`<div class="alerte" style="border-color:${b.hex};background:${b.hex}14"><span class="ico">⚖️</span><div>Ces deux dernières semaines, ton <b>${b.nom}</b> est un peu en retrait.<small>Il ne représente que ${Math.round(c14[b.id]/tot14*100)} % de tes gestes. Et si tu lui donnais un peu d'attention ?</small></div></div>`);
+      appels[b.id] = 'un peu en retrait ces temps-ci';
+      al[b.id] = (`<div class="alerte" style="border-color:${b.hex};background:${b.hex}14"><span class="ico">⚖️</span><div>Ces deux dernières semaines, ton <b>${b.nom}</b> est un peu en retrait.<small>Il ne représente que ${Math.round(c14[b.id]/tot14*100)} % de tes gestes. Et si tu lui donnais un peu d'attention ?</small></div></div>`);
     }
   }
-  document.getElementById('alertes').innerHTML = al.join('');
+  document.querySelectorAll('.zone').forEach(z => {
+    z.querySelector('.appel')?.remove();
+    if(appels[z.dataset.bloc]) z.insertAdjacentHTML('beforeend', `<span class="appel"><i></i>${appels[z.dataset.bloc]}</span>`);
+  });
 
-  // Blocs du jour
-  document.getElementById('blocs').innerHTML = BLOCS.map(b => {
+  // Panneau du bloc ouvert
+  const b = BLOCS.find(x => x.id === blocOuvert);
+  if(b){
     const nv = nivBloc(xp[b.id]);
-    return `<div class="bloc" style="--c:${b.c}">
-      <div class="bloc-tete"><span class="emo">${b.emo}</span><h2>${b.nom}</h2><span class="niv">niveau <b>${nv.n}</b></span></div>
-      <div class="barre"><i style="width:${nv.part*100}%"></i></div>
+    document.getElementById('panneau').style.setProperty('--c', b.c);
+    document.getElementById('blocs').innerHTML = `
+      <div class="tete"><div class="mot">${b.nom.toUpperCase()}</div>
+        <div class="niv">niveau <b>${nv.n}</b> · encore ${nv.reste} XP</div>
+        <div class="barre"><i style="width:${nv.part*100}%"></i></div></div>
+      ${al[b.id] || ''}
       <div class="grille">${b.gestes.map(([id, lib, e]) => {
         const cle = b.id+'.'+id, fait = aujourdhui.includes(cle);
         return `<button class="geste ${fait?'fait':''}" data-g="${cle}"><span class="e">${e}</span>${lib}</button>`;
-      }).join('')}</div></div>`;
-  }).join('');
+      }).join('')}</div>
+      <div class="phrase">${phrase}</div>`;
+  }
 
   // Personnage
   const g = nivGlob(total);
@@ -475,12 +525,26 @@ function demanderNom(premiere){
   document.getElementById('champ-nom').onkeydown = e => { if(e.key === 'Enter') ok(); };
 }
 document.getElementById('renommer').onclick = () => demanderNom(false);
+const panneau = document.getElementById('panneau');
+function ouvrirBloc(id){
+  window.scene3d?.pulse(id);
+  blocOuvert = id; rendre(); panneau.scrollTop = 0;
+  setTimeout(() => { panneau.classList.add('ouvert'); }, 180);
+  setTimeout(() => window.scene3d?.pause(true), 750);
+}
+function fermerBloc(){
+  window.scene3d?.pause(false);
+  panneau.classList.remove('ouvert');
+}
+document.querySelectorAll('.zone').forEach(z => z.onclick = () => ouvrirBloc(z.dataset.bloc));
+document.getElementById('fermer').onclick = fermerBloc;
 document.getElementById('reset').onclick = () => {
   if(confirm('Tout effacer et recommencer depuis le niveau 1 ?')){ localStorage.removeItem(CLE); S = charger(); niveauxAvant = null; rendre(); demanderNom(true); }
 };
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
   document.querySelectorAll('nav button, .vue').forEach(x => x.classList.remove('active'));
   b.classList.add('active'); document.getElementById(b.dataset.v).classList.add('active');
+  const acc = b.dataset.v === 'v-jour'; document.body.classList.toggle('accueil', acc); window.scene3d?.pause(!acc);
   scrollTo(0, 0);
 });
 
@@ -502,6 +566,14 @@ if(location.search.includes('demo')){
 
 rendre();
 if(!S.nom && !location.search.includes('demo')) demanderNom(true);
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import {demarrer} from './scene3d.js';
+try{
+  window.scene3d = demarrer(document.getElementById('toile'), [...document.querySelectorAll('.zone')]);
+  document.fonts.ready.then(() => window.scene3d.replacer());
+}catch(e){ console.error(e); }
 </script>
 </body>
 </html>
