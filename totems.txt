@@ -1,0 +1,12 @@
+1|Lion|Leader, pionnier|e1c2f87661b1fd0ab7381807/render.png|5dfdcd9b9ba21dfa87b183d9/render.png
+2|Cerf · Biche|Sensibilité, harmonie|c8a371d54cdc417a4090c206/render.png|51b8030a70b67c17488cb11f/render.png
+3|Renard|Créativité, expression|da8fc92a8e0d5c06866b88aa/render.png|6bb801ae72c10045993908cf/render.png
+4|Ours|Stabilité, bâtir|ce2598532f8acc46d0f9664a/render.png|9b25075256c283d6a05f2156/render.png
+5|Cheval sauvage|Liberté, aventure|bbdafc216948d687b8575624/render.png|61fbbf6bef330b801518e5bc/render.png
+6|Loup|Amour, famille, protection|10e50b1d1f30a95561fbad40/render.png|23d3588217fc3d48a6531753/render.png
+7|Hibou|Spiritualité, mystère|7bb38f8538da9a7c235516da/render.png|a47fec5e850074579f33d25e/render.png
+8|Tigre|Pouvoir, réussite|3c2a1658ab141c8f70170a69/render.png|1c0fec05b178dc0a01b9d331/render.png
+9|Éléphant|Sagesse, compassion|23e7a29395b5ff69cb20153e/render.png|1d63da66c1a53fa7fcdba18a/render.png
+11|Aigle|Intuition, vision|ab583a2719623275aeac88b9/render.png|8e26f4f90ee190311c395d30/render.png
+22|Bison blanc|Maître bâtisseur|e18722a56d29a9de7c2c8538/render.png|e68e9013d8a118c2bd83cac8/render.png
+33|Serpent|Guérison, amour universel|a518972d867df4628dbb02e3/render.png|ccc4fc2ba3afe213d648902e/render.png
