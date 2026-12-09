@@ -249,40 +249,43 @@ function ame(){
     tubeG([[s*.56, -.36, .26], [s*.25, -.36, .38], [-s*.08, -.33, .42]], .066, 260, P, .05);
     ellipsoide([-s*.14, -.31, .43], [.09, .03, .045], 70, P);                  // pied
   }
-  perso.add(nuage(P, teinter(P, (x, y) => C(0x8f5bff).lerp(C(0xe9dcff), Math.max(0, y + .1)*.6).multiplyScalar(rnd(.3, .6))), .036));
-  // Les 7 chakras alignés sur la colonne
-  const chak = CHAKRAS.map(([col, y, z], i) => {
-    const l = lueur(col, .36), n = new THREE.Mesh(new THREE.SphereGeometry(.04, 14, 10), new THREE.MeshBasicMaterial({color: C(col).lerp(C(0xffffff), .35)}));
-    l.position.set(0, y, z); n.position.set(0, y, z); perso.add(l, n); return {l, i};
-  });
-  // Fines étincelles qui montent le long de la colonne
-  const NE = 40, EP = new Float32Array(NE*3), EC = [], EO = [];
-  for(let i = 0; i < NE; i++){ EC.push(0, 0, 0); EO.push([rnd(0, 1), rnd(.18, .32), rnd(-.03, .03)]); }
-  const etincelles = nuage(EP, EC, .045); perso.add(etincelles);
-  // Anneau de lumière derrière, dégradé orange → rose → violet → bleu
-  const anneau = new THREE.Group(); anneau.position.set(0, .12, -.35); g.add(anneau);
-  const NA = 900, AP = [], AC = [], grad = [C(0xffb347), C(0xff5fa2), C(0xb26bff), C(0x5ec8ff)];
-  for(let i = 0; i < NA; i++){
-    const t = i/NA, a = t*TAU, r = 1.0 + rnd(-.012, .012);
-    AP.push(Math.cos(a)*r, Math.sin(a)*r, rnd(-.01, .01));
-    const f = ((Math.sin(a - 2.4) + 1)/2)*2.999, k = Math.floor(f), c = grad[k].clone().lerp(grad[k+1], f - k).multiplyScalar(rnd(.6, 1));
-    AC.push(c.r, c.g, c.b);
+  // Corps : violet vers blanc, contours plus lumineux que le centre (effet de volume éclairé)
+  const cols = [];
+  for(let i = 0; i < P.length; i += 3){
+    const x = P[i], y = P[i+1], z = P[i+2], zc = y < -.22 ? .25 : 0;
+    const bord = 1 - Math.min(1, Math.abs(z - zc)/.17);
+    const c = C(0x7b4dff).lerp(C(0xeee6ff), Math.min(1, Math.max(0, y + .15)*.55 + bord*.35)).multiplyScalar(.22 + bord*.55 + Math.random()*.12);
+    cols.push(c.r, c.g, c.b);
   }
-  anneau.add(nuage(AP, AC, .05));
-  const halo = lueur(0x8f5bff, 2.6); halo.material.opacity = .14; anneau.add(halo);
-  const socle = anneauHUD(0xb26bff, 1.0); socle.position.y = -.68; g.add(socle);
+  perso.add(nuage(P, cols, .034));
+  // Canal central : une ligne fine de la racine à la couronne
+  const CA = []; for(let i = 0; i < 160; i++){ const y = -.32 + Math.random()*1.18; CA.push(rnd(-.004, .004), y, .12); }
+  perso.add(nuage(CA, teinter(CA, () => C(0xd9c8ff).multiplyScalar(.35)), .025));
+  // Les 7 chakras : petits points nets, chacun avec un anneau fin qui tourne
+  const anneauMat = col => new THREE.LineBasicMaterial({color: col, transparent: true, opacity: .75, blending: THREE.AdditiveBlending, depthWrite: false});
+  const cercle = r => new THREE.BufferGeometry().setFromPoints(Array.from({length: 49}, (_, i) => new V3(Math.cos(i/48*TAU)*r, Math.sin(i/48*TAU)*r, 0)));
+  const chak = CHAKRAS.map(([col, y], i) => {
+    const grp = new THREE.Group(); grp.position.set(0, y, .12); perso.add(grp);
+    grp.add(new THREE.Mesh(new THREE.SphereGeometry(.022, 14, 10), new THREE.MeshBasicMaterial({color: C(col).lerp(C(0xffffff), .2)})));
+    const ann = new THREE.Line(cercle(.055), anneauMat(col)); grp.add(ann);
+    return {grp, ann, i};
+  });
+  // Impulsion d'énergie qui monte dans le canal
+  const NI = 14, IP = new Float32Array(NI*3), IC = [];
+  for(let i = 0; i < NI; i++) IC.push(0, 0, 0);
+  const impulsion = nuage(IP, IC, .05); perso.add(impulsion);
+  // Auréole : l'anneau technique, à la verticale derrière la silhouette
+  const aureole = anneauHUD(0xb26bff, .95); aureole.rotation.x = Math.PI/2; aureole.position.set(0, .14, -.4); g.add(aureole);
   return {g, rayon: 1.15, maj(t, dt){
     perso.rotation.y = Math.sin(t*.35)*.45;
-    anneau.rotation.y = Math.sin(t*.25)*.35; anneau.rotation.z += dt*.12;
-    for(const c of chak){ c.l.scale.setScalar(.32 + Math.sin(t*2.2 - c.i*.7)*.06); }
-    const p = etincelles.geometry.attributes.position, c = etincelles.geometry.attributes.color;
-    for(let i = 0; i < NE; i++){
-      const [ph, sp, dx] = EO[i], f = (ph + t*sp) % 1, y = -.32 + f*1.25;   // de la racine vers la couronne
-      p.setXYZ(i, dx, y, .1);
-      const v = Math.sin(f*Math.PI)*.9; c.setXYZ(i, v, v*.92, v*.8);
+    aureole.userData.maj(t, dt);
+    for(const c of chak){ c.ann.rotation.x = t*1.2 + c.i; c.ann.rotation.y = t*.8; c.grp.scale.setScalar(1 + Math.max(0, Math.sin(t*2 - c.i*.6))*.25); }
+    const f0 = (t*.35) % 1, p = impulsion.geometry.attributes.position, c = impulsion.geometry.attributes.color;
+    for(let i = 0; i < NI; i++){
+      const f = f0 - i*.012, y = -.32 + f*1.18, v = f < 0 ? 0 : (1 - i/NI)*.9;
+      p.setXYZ(i, 0, y, .12); c.setXYZ(i, v*.9, v*.85, v);
     }
     p.needsUpdate = c.needsUpdate = true;
-    socle.userData.maj(t, dt);
   }};
 }
 
