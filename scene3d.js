@@ -100,7 +100,7 @@ function corps(){
   for(let i = 0; i < 3400; i++){
     const d = dirAleatoire(), h = (d.y + 1)/2;                      // 0 = pointe, 1 = base
     const eff = .35 + .65*Math.pow(h, .7), dedans = Math.random() < .1 ? rnd(.5, .9) : 1;
-    let x = d.x*.56*eff*dedans, y = d.y*.72*dedans, z = d.z*.46*eff*dedans;
+    let x = d.x*.7*eff*dedans, y = d.y*.74*dedans, z = d.z*.54*eff*dedans;
     x += (1 - h)*.32;                                              // la pointe part vers la gauche du patient
     if(d.x < -.2 && d.y > -.3) x *= 1.08;                           // ventricule droit plus bombé
     M.push(x, y - .15, z);
@@ -118,15 +118,15 @@ function corps(){
   tube([[.14, 1.25, -.12], [.15, 1.55, -.12]], .045, 120, A, .035);                           // carotide gauche
   tube([[.3, 1.22, -.22], [.38, 1.5, -.24]], .045, 120, A, .035);                             // sous-clavière gauche
   // Coronaires qui serpentent sur la face avant
-  tube([[-.02, .45, .35], [.05, .2, .46], [.15, -.15, .42], [.3, -.5, .3], [.38, -.75, .15]], .018, 380, K);
-  tube([[-.2, .42, .32], [-.4, .25, .3], [-.5, 0, .2], [-.45, -.3, .1]], .016, 260, K);
-  tube([[.05, .2, .46], [.3, .15, .38], [.48, 0, .2]], .014, 160, K);
+  tube([[-.02, .45, .42], [.07, .2, .55], [.18, -.15, .52], [.34, -.5, .38], [.42, -.75, .18]], .016, 300, K);
+  tube([[-.2, .42, .4], [-.45, .25, .38], [-.6, 0, .25], [-.55, -.3, .12]], .014, 200, K);
+  tube([[.07, .2, .55], [.36, .15, .46], [.58, 0, .24]], .012, 120, K);
   const H = [...M, ...V, ...A, ...K], cols = [];
   const ajout = (P, f) => { for(let i = 0; i < P.length; i += 3){ const c = f(P[i+1]); cols.push(c.r, c.g, c.b); } };
   ajout(M, y => C(0xd8143a).lerp(C(0xff5a5f), Math.max(0, (y+.9)/1.8)).multiplyScalar(rnd(.45, .9)));
-  ajout(V, () => C(0x3d6bff).lerp(C(0x8a5cff), Math.random()*.5).multiplyScalar(rnd(.5, .95)));
+  ajout(V, () => C(0x3d6bff).lerp(C(0x8a5cff), Math.random()*.5).multiplyScalar(rnd(.35, .7)));
   ajout(A, () => C(0xff2d55).lerp(C(0xff8a5c), Math.random()*.4).multiplyScalar(rnd(.6, 1)));
-  ajout(K, () => C(0xffd166).multiplyScalar(rnd(.7, 1)));
+  ajout(K, () => C(0xffb347).multiplyScalar(rnd(.3, .5)));
   const coeur = new THREE.Group(); coeur.position.y = -.18; coeur.rotation.z = -.12; g.add(coeur);
   coeur.add(nuage(H, cols, .045));
   // Scanner : un anneau qui balaie le cœur de haut en bas
