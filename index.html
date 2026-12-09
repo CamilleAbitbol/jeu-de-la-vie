@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icone.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Fredoka:wght@400;500;600;700&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
 <style>
 :root{
   --nuit:#14122b; --nuit2:#1e1b3d; --carte:#262250; --trait:#38336b;
@@ -19,7 +19,7 @@
   --corps:#ff7a59; --esprit:#4fb3ff; --ame:#b68cff; --or:#ffd166;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--nuit);color:var(--texte);font-family:Fredoka,system-ui,sans-serif,"Noto Color Emoji"}
+html,body{margin:0;background:var(--nuit);color:var(--texte);font-family:"Space Grotesk",system-ui,sans-serif,"Noto Color Emoji"}
 body{min-height:100svh;background:radial-gradient(120% 60% at 50% -10%,#2c2766 0%,var(--nuit) 60%)}
 main{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 16px 110px}
 h1,h2,h3{margin:0;font-weight:600}
@@ -132,28 +132,50 @@ nav button.active{background:var(--carte);color:var(--texte)}
 .lueur{animation:lueur 2.8s ease-in-out infinite}
 @keyframes lueur{50%{opacity:.45}}
 
-/* ---------- Accueil 3D ---------- */
+/* ---------- Accueil 3D : un écran par bloc ---------- */
 #toile{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block;transition:opacity .5s}
 body:not(.accueil) #toile{opacity:0;pointer-events:none}
-body.accueil{background:#070616}
-.accueil-ui{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 84px);pointer-events:none}
+body.accueil{background:#05040f;overflow:hidden}
+.mono{font-family:"JetBrains Mono",monospace;letter-spacing:.08em}
+.accueil-ui{position:fixed;inset:0;z-index:1}
 body:not(.accueil) .accueil-ui{display:none}
-.accueil-ui .haut{display:flex;align-items:center;justify-content:space-between;pointer-events:auto}
-.accueil-ui .haut h1{font-size:17px;font-weight:500;color:var(--doux)}
-.accueil-ui .haut h1 b{color:var(--texte);font-weight:600}
-.trio{flex:1;display:flex;flex-direction:column}
-.zone{flex:1;display:flex;flex-direction:column;justify-content:center;pointer-events:auto;text-align:left;padding:0 4px;position:relative}
-.zone[data-cote="g"]{align-items:flex-end;text-align:right}
-.zone[data-cote="g"] .appel{align-self:flex-end}
-.zone .mot{font-family:Cinzel,serif;font-weight:600;font-size:clamp(30px,9vw,44px);letter-spacing:.2em;line-height:1.25;padding-top:.08em;
-  background:linear-gradient(180deg,#fff 10%,var(--c) 120%);-webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 0 14px var(--c)) drop-shadow(0 0 2px rgba(0,0,0,.6));animation:souffle 5s ease-in-out infinite}
-.zone[data-bloc="esprit"] .mot{animation-delay:-1.6s}.zone[data-bloc="ame"] .mot{animation-delay:-3.2s}
-@keyframes souffle{50%{filter:drop-shadow(0 0 22px var(--c)) drop-shadow(0 0 2px rgba(0,0,0,.6))}}
-.zone .trait-mot{width:46px;height:2px;margin-top:12px;background:var(--c);box-shadow:0 0 10px var(--c);border-radius:2px;opacity:.8}
-.zone .appel{align-self:flex-start;margin-top:10px;font-size:12.5px;color:var(--texte);background:rgba(10,8,30,.55);border:1px solid var(--c);border-radius:99px;padding:4px 10px 4px 8px;display:inline-flex;align-items:center;gap:6px;backdrop-filter:blur(4px)}
+.haut{position:fixed;top:0;left:0;right:0;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 14px) 18px 10px;
+  background:linear-gradient(#05040fcc,#05040f00)}
+.haut h1{font-size:15px;font-weight:500;color:#9d98c7}
+.haut h1 b{color:#fff;font-weight:600}
+.haut .pastille-xp{font-family:"JetBrains Mono",monospace;font-size:13px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#ffd166;backdrop-filter:blur(8px)}
+.ecrans{position:absolute;inset:0;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
+.ecrans::-webkit-scrollbar{display:none}
+.zone{height:100svh;scroll-snap-align:start;scroll-snap-stop:always;position:relative;display:block;width:100%;text-align:left;cursor:pointer}
+/* Viseur autour de l'objet 3D */
+.viseur{position:absolute;left:50%;top:40%;width:min(86vw,62svh);aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none}
+.viseur::before,.viseur::after,.viseur i::before,.viseur i::after{content:"";position:absolute;width:22px;height:22px;border:1.5px solid var(--c);opacity:.7}
+.viseur::before{top:0;left:0;border-right:0;border-bottom:0}.viseur::after{top:0;right:0;border-left:0;border-bottom:0}
+.viseur i::before{bottom:0;left:0;border-right:0;border-top:0}.viseur i::after{bottom:0;right:0;border-left:0;border-top:0}
+.viseur .lect{position:absolute;font-size:10.5px;color:var(--c);opacity:.9;text-transform:uppercase}
+.viseur .lect.g{top:-20px;left:0}.viseur .lect.d{top:-20px;right:0;text-align:right}
+/* Bas de l'écran : titre et actions */
+.infos{position:absolute;left:22px;right:22px;bottom:calc(env(safe-area-inset-bottom) + 100px)}
+.infos .idx{font-size:12px;color:#8d88b8;display:flex;align-items:center;gap:10px}
+.infos .idx::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--c),transparent)}
+.infos .idx b{color:var(--c);font-weight:600}
+.zone .mot{display:block;font-family:Unbounded,sans-serif;font-weight:800;font-size:clamp(46px,14.5vw,76px);line-height:1;letter-spacing:-.02em;margin:10px 0 12px;
+  background:linear-gradient(100deg,#fff 30%,var(--c) 95%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 18px color-mix(in srgb,var(--c) 55%,transparent))}
+.ligne{display:flex;align-items:center;gap:14px}
+.jauge{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
+.jauge i{display:block;height:100%;background:var(--c);box-shadow:0 0 12px var(--c);border-radius:4px;transition:width .6s}
+.lvl{font-size:12px;color:#fff;white-space:nowrap}
+.cta{margin-top:18px;display:inline-flex;align-items:center;gap:10px;padding:13px 22px;border-radius:14px;font-weight:600;font-size:15px;color:#05040f;background:var(--c);box-shadow:0 8px 30px -8px var(--c)}
+.cta span{transition:transform .2s}.zone:active .cta span{transform:translateX(4px)}
+.zone .appel{margin-left:10px;margin-top:18px;vertical-align:middle;font-size:12px;color:#fff;background:rgba(255,255,255,.06);border:1px solid var(--c);border-radius:10px;padding:8px 10px;display:inline-flex;align-items:center;gap:7px}
 .zone .appel i{width:7px;height:7px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);animation:pulse 1.6s infinite}
-.zone:active .mot{transform:scale(.96)}
+.glisse{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translateX(-50%);font-size:10px;color:#8d88b8;display:none}
+/* Pastilles de position à droite */
+.pager{position:fixed;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:3}
+.pager i{width:4px;height:14px;border-radius:4px;background:rgba(255,255,255,.18);transition:all .3s}
+.pager i.on{height:30px;background:var(--c,#fff);box-shadow:0 0 10px var(--c,#fff)}
+body:not(.accueil) .pager{display:none}
 
 /* ---------- Panneau d'un bloc ---------- */
 .panneau{position:fixed;inset:0;z-index:20;overflow-y:auto;background:radial-gradient(120% 55% at 50% 0%,color-mix(in srgb,var(--c) 38%,#070616) 0%,#0b0920 55%);
@@ -161,7 +183,7 @@ body:not(.accueil) .accueil-ui{display:none}
 .panneau.ouvert{transform:none}
 .panneau .fermer{position:sticky;top:0;float:right;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);font-size:18px;z-index:2}
 .panneau .tete{text-align:center;padding:26px 0 18px;clear:both}
-.panneau .tete .mot{font-family:Cinzel,serif;font-weight:600;font-size:42px;letter-spacing:.2em;color:#fff;text-shadow:0 0 24px var(--c)}
+.panneau .tete .mot{font-family:Unbounded,sans-serif;font-weight:800;font-size:44px;letter-spacing:-.02em;color:#fff;text-shadow:0 0 24px var(--c)}
 .panneau .tete .niv{color:var(--doux);margin-top:6px}
 .panneau .tete .niv b{color:var(--c)}
 .panneau .tete .barre{max-width:260px;margin:12px auto 0}
@@ -178,11 +200,36 @@ body:not(.accueil) .accueil-ui{display:none}
 <canvas id="toile"></canvas>
 <div class="accueil-ui">
   <div class="haut"><h1 id="salut">Bonjour</h1><div class="pastille-xp" id="xp-jour">+0 XP</div></div>
-  <div class="trio">
-    <button class="zone" data-bloc="corps" data-cote="d" style="--c:var(--corps)"><span class="mot">CORPS</span><span class="trait-mot"></span></button>
-    <button class="zone" data-bloc="esprit" data-cote="g" style="--c:var(--esprit)"><span class="mot">ESPRIT</span><span class="trait-mot"></span></button>
-    <button class="zone" data-bloc="ame" data-cote="d" style="--c:var(--ame)"><span class="mot">ÂME</span><span class="trait-mot"></span></button>
+  <div class="ecrans" id="ecrans">
+    <section class="zone" data-bloc="corps" style="--c:#ff3b5c">
+      <div class="viseur"><i></i><span class="lect g mono"></span><span class="lect d mono"></span></div>
+      <div class="infos">
+        <div class="idx mono"><b>01</b> / 03</div>
+        <span class="mot">CORPS</span>
+        <div class="ligne"><div class="jauge"><i></i></div><span class="lvl mono"></span></div>
+        <span class="cta">Entrer <span>→</span></span>
+      </div>
+    </section>
+    <section class="zone" data-bloc="esprit" style="--c:#00d9ff">
+      <div class="viseur"><i></i><span class="lect g mono"></span><span class="lect d mono"></span></div>
+      <div class="infos">
+        <div class="idx mono"><b>02</b> / 03</div>
+        <span class="mot">ESPRIT</span>
+        <div class="ligne"><div class="jauge"><i></i></div><span class="lvl mono"></span></div>
+        <span class="cta">Entrer <span>→</span></span>
+      </div>
+    </section>
+    <section class="zone" data-bloc="ame" style="--c:#b26bff">
+      <div class="viseur"><i></i><span class="lect g mono"></span><span class="lect d mono"></span></div>
+      <div class="infos">
+        <div class="idx mono"><b>03</b> / 03</div>
+        <span class="mot">ÂME</span>
+        <div class="ligne"><div class="jauge"><i></i></div><span class="lvl mono"></span></div>
+        <span class="cta">Entrer <span>→</span></span>
+      </div>
+    </section>
   </div>
+  <div class="pager" id="pager"><i class="on"></i><i></i><i></i></div>
 </div>
 <div class="panneau" id="panneau">
   <button class="fermer" id="fermer" aria-label="Fermer">✕</button>
@@ -383,7 +430,13 @@ function rendre(){
   }
   document.querySelectorAll('.zone').forEach(z => {
     z.querySelector('.appel')?.remove();
-    if(appels[z.dataset.bloc]) z.insertAdjacentHTML('beforeend', `<span class="appel"><i></i>${appels[z.dataset.bloc]}</span>`);
+    if(appels[z.dataset.bloc]) z.querySelector('.infos').insertAdjacentHTML('beforeend', `<span class="appel mono"><i></i>${appels[z.dataset.bloc]}</span>`);
+    const bl = BLOCS.find(x => x.id === z.dataset.bloc), nv = nivBloc(xp[bl.id]);
+    const faits = aujourdhui.filter(g => blocDe(g) === bl.id).length;
+    z.querySelector('.lvl').textContent = `NIV. ${String(nv.n).padStart(2, '0')} · ${xp[bl.id]} XP`;
+    z.querySelector('.jauge i').style.width = nv.part*100 + '%';
+    z.querySelector('.lect.g').textContent = `Aujourd'hui ${faits}/${bl.gestes.length}`;
+    z.querySelector('.lect.d').textContent = `Équilibre ${tot14 ? Math.round(c14[bl.id]/tot14*100) : 0} %`;
   });
 
   // Panneau du bloc ouvert
@@ -457,7 +510,7 @@ function rendreTriangle(c){
   lib.forEach(([l, col, n], i) => {
     const [x, y] = pt(i, 1); s += `<circle cx="${pt(i,v[i])[0]}" cy="${pt(i,v[i])[1]}" r="5" fill="${col}"/>`;
     const dy = i === 0 ? -14 : 26;
-    s += `<text x="${x}" y="${y+dy}" fill="${col}" font-size="15" font-weight="600" text-anchor="middle" font-family="Fredoka">${l} · ${n}</text>`;
+    s += `<text x="${x}" y="${y+dy}" fill="${col}" font-size="15" font-weight="600" text-anchor="middle" font-family="Space Grotesk">${l} · ${n}</text>`;
   });
   document.getElementById('triangle').innerHTML = s;
 }
@@ -542,6 +595,13 @@ function fermerBloc(){
 }
 document.querySelectorAll('.zone').forEach(z => z.onclick = () => ouvrirBloc(z.dataset.bloc));
 document.getElementById('fermer').onclick = fermerBloc;
+const ecrans = document.getElementById('ecrans'), pager = document.getElementById('pager');
+ecrans.addEventListener('scroll', () => {
+  const i = Math.round(ecrans.scrollTop / ecrans.clientHeight);
+  [...pager.children].forEach((p, k) => p.classList.toggle('on', k === i));
+  pager.style.setProperty('--c', ['#ff3b5c', '#00d9ff', '#b26bff'][i]);
+}, {passive: true});
+pager.style.setProperty('--c', '#ff3b5c');
 document.getElementById('reset').onclick = () => {
   if(confirm('Tout effacer et recommencer depuis le niveau 1 ?')){ localStorage.removeItem(CLE); S = charger(); niveauxAvant = null; rendre(); demanderNom(true); }
 };
@@ -573,7 +633,7 @@ if(!S.nom && !location.search.includes('demo')) demanderNom(true);
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
-import {demarrer} from './scene3d.js?v=6';
+import {demarrer} from './scene3d.js?v=9';
 try{
   window.scene3d = demarrer(document.getElementById('toile'), [...document.querySelectorAll('.zone')]);
   document.fonts.ready.then(() => window.scene3d.replacer());
