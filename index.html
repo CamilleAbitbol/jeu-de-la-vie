@@ -165,7 +165,8 @@ body:not(.accueil) .accueil-ui{display:none}
 .panneau .tete .niv{color:var(--doux);margin-top:6px}
 .panneau .tete .niv b{color:var(--c)}
 .panneau .tete .barre{max-width:260px;margin:12px auto 0}
-.panneau .grille{gap:10px}
+.panneau .grille{gap:10px;grid-template-columns:repeat(2,1fr)}
+.panneau .geste:last-child:nth-child(odd){grid-column:1/-1}
 .panneau .geste{min-height:96px;font-size:14px;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.08);backdrop-filter:blur(6px)}
 .panneau .geste .e{font-size:30px}
 .panneau .geste.fait{background:color-mix(in srgb,var(--c) 28%,transparent);border-color:var(--c);box-shadow:0 0 18px -4px var(--c)}
@@ -239,14 +240,16 @@ body:not(.accueil) .accueil-ui{display:none}
 /* ---------- Contenu du jeu ---------- */
 const BLOCS = [
   {id:'corps', nom:'Corps', emo:'💪', c:'var(--corps)', hex:'#ff7a59', gestes:[
-    ['sport','Sport','🏃'],['sommeil','Bien dormi','😴'],['alim','Bien mangé','🥗'],
-    ['eau','Hydratation','💧'],['marche','Marche','🚶'],['etire','Étirements','🤸']]},
+    ['eau','Hydratation','💧'],['alim','Nutrition','🥗'],['marche','Marche','🚶'],
+    ['sport','Sport (Force & Endurance)','🏋️'],['sommeil','Sommeil','😴'],
+    ['etire','Etirements / Flexibilité / Souplesse','🤸'],['abstinence','Abstinence','🛡️']]},
   {id:'esprit', nom:'Esprit', emo:'🧠', c:'var(--esprit)', hex:'#4fb3ff', gestes:[
-    ['lecture','Lecture','📖'],['appris','Appris un truc','🎓'],['focus','Travail profond','🎯'],
-    ['creer','Créativité','🎨'],['ecrans','Écrans maîtrisés','📵'],['orga','Journée organisée','🗂️']]},
+    ['mindset','Dev Perso / Mindset','🚀'],['formation','Formation','🎓'],['productivite','Productivité','🎯'],
+    ['lecture','Lecture','📖'],['ecriture','Ecriture','✍️'],['affirmations','Affirmations','💬']]},
   {id:'ame', nom:'Âme', emo:'✨', c:'var(--ame)', hex:'#b68cff', gestes:[
-    ['medit','Méditation','🧘'],['gratitude','Gratitude','🙏'],['liens','Moment partagé','🤝'],
-    ['nature','Contemplation','🌅'],['journal','Journal','📓'],['bonte','Acte de bonté','💛']]},
+    ['medit','Méditation','🧘'],['5d','5D','🌌'],['nature','Lâcher Prise / Contemplation','🌅'],
+    ['gratitude','Gratitude','🙏'],['bonte','Acte de Bonté','💛'],['liens','Moments partagé','🤝'],
+    ['visualisation','Visualisation','🔮']]},
 ];
 const MONTEE = {corps:'Ton personnage grandit et prend de la force.', esprit:"Son halo s'illumine un peu plus.", ame:'Son aura rayonne plus loin.'};
 const XP_GESTE = 10, XP_HARMONIE = 15;   // harmonie = les 3 blocs nourris le même jour
