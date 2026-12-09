@@ -254,7 +254,7 @@ function ame(){
   for(let i = 0; i < P.length; i += 3){
     const x = P[i], y = P[i+1], z = P[i+2], zc = y < -.22 ? .25 : 0;
     const bord = 1 - Math.min(1, Math.abs(z - zc)/.17);
-    const c = C(0x7b4dff).lerp(C(0xeee6ff), Math.min(1, Math.max(0, y + .15)*.55 + bord*.35)).multiplyScalar(.22 + bord*.55 + Math.random()*.12);
+    const c = C(0x7b4dff).lerp(C(0xeee6ff), Math.min(1, Math.max(0, y + .15)*.55 + bord*.35)).multiplyScalar(.14 + bord*.5 + Math.random()*.1);
     cols.push(c.r, c.g, c.b);
   }
   perso.add(nuage(P, cols, .034));
@@ -265,9 +265,9 @@ function ame(){
   const anneauMat = col => new THREE.LineBasicMaterial({color: col, transparent: true, opacity: .75, blending: THREE.AdditiveBlending, depthWrite: false});
   const cercle = r => new THREE.BufferGeometry().setFromPoints(Array.from({length: 49}, (_, i) => new V3(Math.cos(i/48*TAU)*r, Math.sin(i/48*TAU)*r, 0)));
   const chak = CHAKRAS.map(([col, y], i) => {
-    const grp = new THREE.Group(); grp.position.set(0, y, .12); perso.add(grp);
-    grp.add(new THREE.Mesh(new THREE.SphereGeometry(.022, 14, 10), new THREE.MeshBasicMaterial({color: C(col).lerp(C(0xffffff), .2)})));
-    const ann = new THREE.Line(cercle(.055), anneauMat(col)); grp.add(ann);
+    const grp = new THREE.Group(); grp.position.set(0, y, .18); perso.add(grp);
+    grp.add(new THREE.Mesh(new THREE.SphereGeometry(.03, 14, 10), new THREE.MeshBasicMaterial({color: C(col).lerp(C(0xffffff), .15)})));
+    const ann = new THREE.Line(cercle(.068), anneauMat(col)); grp.add(ann);
     return {grp, ann, i};
   });
   // Impulsion d'énergie qui monte dans le canal
