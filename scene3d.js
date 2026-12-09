@@ -337,9 +337,11 @@ function rendu2D(toile, scene, camera){
           if(o.geometry.type === 'SphereGeometry'){
             v.setFromMatrixPosition(o.matrixWorld); const [x, y, z] = projeter(v); if(z <= 0) return;
             const r = prm.radius*sc.x*pxParUnite(z);
+            ctx.globalCompositeOperation = 'source-over';
             const g = ctx.createRadialGradient(x, y, 0, x, y, r*1.8);
             g.addColorStop(0, rgb(c.r, c.g, c.b, op)); g.addColorStop(.5, rgb(c.r, c.g, c.b, .9*op)); g.addColorStop(.6, rgb(c.r, c.g, c.b, .2*op)); g.addColorStop(1, rgb(c.r, c.g, c.b, 0));
             ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r*1.8, 0, TAU); ctx.fill();
+            ctx.globalCompositeOperation = 'lighter';
           } else {
             v.set(0, .5, 0).applyMatrix4(o.matrixWorld); const a = projeter(v);
             v.set(0, -.5, 0).applyMatrix4(o.matrixWorld); const b = projeter(v);
