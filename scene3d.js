@@ -199,10 +199,70 @@ function ame(){
   }};
 }
 
+/* ---------- Secours sans WebGL : la même scène dessinée en 2D ---------- */
+function rendu2D(toile, scene, camera){
+  const ctx = toile.getContext('2d'), v = new V3(), w = new V3();
+  let W = 1, H = 1, dpr = 1;
+  const rgb = (r, g, b, a) => `rgba(${Math.min(255, r*255)|0},${Math.min(255, g*255)|0},${Math.min(255, b*255)|0},${a})`;
+  const projeter = (p) => { w.copy(p).applyMatrix4(camera.matrixWorldInverse); const z = -w.z; p.project(camera); return [(p.x+1)/2*W, (1-p.y)/2*H, z]; };
+  const pxParUnite = z => H/(2*z*Math.tan(THREE.MathUtils.degToRad(camera.fov/2)));
+  return {
+    setSize(w_, h_){ W = w_; H = h_; dpr = Math.min(devicePixelRatio, 2); toile.width = W*dpr; toile.height = H*dpr; },
+    render(){
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = '#070616'; ctx.fillRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'lighter';
+      scene.updateMatrixWorld(); camera.updateMatrixWorld();
+      scene.traverse(o => {
+        const m = o.material; if(!m) return;
+        const op = m.opacity ?? 1;
+        if(o.isPoints){
+          const P = o.geometry.attributes.position, Co = o.geometry.attributes.color;
+          for(let i = 0; i < P.count; i++){
+            v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld);
+            const [x, y, z] = projeter(v); if(z <= 0) continue;
+            const r = m.size*pxParUnite(z)/2, cr = Co.getX(i), cg = Co.getY(i), cb = Co.getZ(i);
+            if(cr + cg + cb < .02) continue;
+            ctx.fillStyle = rgb(cr, cg, cb, .18*op); ctx.beginPath(); ctx.arc(x, y, r*1.1, 0, TAU); ctx.fill();
+            ctx.fillStyle = rgb(cr, cg, cb, .9*op); ctx.beginPath(); ctx.arc(x, y, Math.max(r*.32, .5), 0, TAU); ctx.fill();
+          }
+        } else if(o.isSprite){
+          v.setFromMatrixPosition(o.matrixWorld); const s = new V3().setFromMatrixScale(o.matrixWorld).x;
+          const [x, y, z] = projeter(v); if(z <= 0) return;
+          const r = s*pxParUnite(z)/2, c = m.color, g = ctx.createRadialGradient(x, y, 0, x, y, r);
+          g.addColorStop(0, rgb(c.r, c.g, c.b, op)); g.addColorStop(.3, rgb(c.r, c.g, c.b, .5*op)); g.addColorStop(1, rgb(c.r, c.g, c.b, 0));
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+        } else if(o.isLine){
+          const P = o.geometry.attributes.position, Co = o.geometry.attributes.color;
+          let prec = null;
+          for(let i = 0; i < P.count; i++){
+            v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); const q = projeter(v);
+            if(prec){ const c = Co ? [Co.getX(i), Co.getY(i), Co.getZ(i)] : [m.color.r, m.color.g, m.color.b];
+              ctx.strokeStyle = rgb(...c, op); ctx.lineWidth = Co ? 2.2 : 1; ctx.beginPath(); ctx.moveTo(prec[0], prec[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); }
+            prec = q;
+          }
+        } else if(o.isMesh){
+          const prm = o.geometry.parameters, c = m.color, sc = new V3().setFromMatrixScale(o.matrixWorld);
+          if(o.geometry.type === 'SphereGeometry'){
+            v.setFromMatrixPosition(o.matrixWorld); const [x, y, z] = projeter(v); if(z <= 0) return;
+            const r = prm.radius*sc.x*pxParUnite(z);
+            const g = ctx.createRadialGradient(x, y, 0, x, y, r*2.6);
+            g.addColorStop(0, rgb(c.r, c.g, c.b, op)); g.addColorStop(.38, rgb(c.r, c.g, c.b, op)); g.addColorStop(.45, rgb(c.r, c.g, c.b, .25*op)); g.addColorStop(1, rgb(c.r, c.g, c.b, 0));
+            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r*2.6, 0, TAU); ctx.fill();
+          } else {
+            v.set(0, .5, 0).applyMatrix4(o.matrixWorld); const a = projeter(v);
+            v.set(0, -.5, 0).applyMatrix4(o.matrixWorld); const b = projeter(v);
+            ctx.strokeStyle = rgb(c.r, c.g, c.b, op); ctx.lineWidth = Math.max(1, prm.radiusTop*sc.x*2*pxParUnite(a[2]));
+            ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+          }
+        }
+      });
+    },
+  };
+}
+
 /* ---------- Mise en scène ---------- */
 export function demarrer(toile, zones){
-  const rendu = new THREE.WebGLRenderer({canvas: toile, antialias: true, powerPreference: 'high-performance'});
-  rendu.setPixelRatio(Math.min(devicePixelRatio, 2));
   const scene = new THREE.Scene(); scene.background = C(0x070616);
   const camera = new THREE.PerspectiveCamera(35, 1, .1, 100); camera.position.z = 10;
 
@@ -214,14 +274,21 @@ export function demarrer(toile, zones){
   const objets = {corps: corps(), esprit: esprit(), ame: ame()};
   for(const o of Object.values(objets)){ o.pouls = 0; scene.add(o.g); }
 
-  const compo = new EffectComposer(rendu);
-  compo.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .95, .55, .05);
-  compo.addPass(bloom); compo.addPass(new OutputPass());
+  // WebGL + halo lumineux (bloom) si possible, sinon dessin 2D de secours
+  let compo;
+  const gl = !location.search.includes('2d') && document.createElement('canvas').getContext('webgl2');
+  if(gl){
+    const rendu = new THREE.WebGLRenderer({canvas: toile, antialias: true, powerPreference: 'high-performance'});
+    rendu.setPixelRatio(Math.min(devicePixelRatio, 2));
+    const c = new EffectComposer(rendu);
+    c.addPass(new RenderPass(scene, camera));
+    c.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), .95, .55, .05)); c.addPass(new OutputPass());
+    compo = {setSize: (w, h) => { rendu.setSize(w, h, false); c.setPixelRatio(Math.min(devicePixelRatio, 2)); c.setSize(w, h); }, render: () => c.render()};
+  } else compo = rendu2D(toile, scene, camera);
 
   function placer(){
     const W = innerWidth, H = innerHeight;
-    rendu.setSize(W, H, false); compo.setPixelRatio(Math.min(devicePixelRatio, 2)); compo.setSize(W, H);
+    compo.setSize(W, H);
     camera.aspect = W/H; camera.updateProjectionMatrix();
     const k = 2*camera.position.z*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))/H;   // unités 3D par pixel
     for(const z of zones){

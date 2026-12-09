@@ -144,13 +144,14 @@ body:not(.accueil) .accueil-ui{display:none}
 .trio{flex:1;display:flex;flex-direction:column}
 .zone{flex:1;display:flex;flex-direction:column;justify-content:center;pointer-events:auto;text-align:left;padding:0 4px;position:relative}
 .zone[data-cote="g"]{align-items:flex-end;text-align:right}
-.zone .mot{font-family:Cinzel,serif;font-weight:600;font-size:clamp(30px,9vw,44px);letter-spacing:.2em;line-height:1;
+.zone[data-cote="g"] .appel{align-self:flex-end}
+.zone .mot{font-family:Cinzel,serif;font-weight:600;font-size:clamp(30px,9vw,44px);letter-spacing:.2em;line-height:1.25;padding-top:.08em;
   background:linear-gradient(180deg,#fff 10%,var(--c) 120%);-webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 0 14px var(--c)) drop-shadow(0 0 2px rgba(0,0,0,.6));animation:souffle 5s ease-in-out infinite}
 .zone[data-bloc="esprit"] .mot{animation-delay:-1.6s}.zone[data-bloc="ame"] .mot{animation-delay:-3.2s}
 @keyframes souffle{50%{filter:drop-shadow(0 0 22px var(--c)) drop-shadow(0 0 2px rgba(0,0,0,.6))}}
 .zone .trait-mot{width:46px;height:2px;margin-top:12px;background:var(--c);box-shadow:0 0 10px var(--c);border-radius:2px;opacity:.8}
-.zone .appel{margin-top:10px;font-size:12.5px;color:var(--texte);background:rgba(10,8,30,.55);border:1px solid var(--c);border-radius:99px;padding:4px 10px 4px 8px;display:inline-flex;align-items:center;gap:6px;backdrop-filter:blur(4px)}
+.zone .appel{align-self:flex-start;margin-top:10px;font-size:12.5px;color:var(--texte);background:rgba(10,8,30,.55);border:1px solid var(--c);border-radius:99px;padding:4px 10px 4px 8px;display:inline-flex;align-items:center;gap:6px;backdrop-filter:blur(4px)}
 .zone .appel i{width:7px;height:7px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);animation:pulse 1.6s infinite}
 .zone:active .mot{transform:scale(.96)}
 
