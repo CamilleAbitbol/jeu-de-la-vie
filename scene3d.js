@@ -70,8 +70,8 @@ function corps(){
   adn.position.z = -1.1; adn.rotation.z = .55; adn.scale.setScalar(1.25); g.add(adn);
   const R = .42, TOURS = 2.3, N = 26;
   const boule = new THREE.SphereGeometry(.045, 14, 10), barreau = new THREE.CylinderGeometry(.01, .01, 1, 6);
-  const mA = new THREE.MeshBasicMaterial({color: 0xff2d55, transparent: true, opacity: .6}), mB = new THREE.MeshBasicMaterial({color: 0xff8a3d, transparent: true, opacity: .6});
-  const mR = new THREE.MeshBasicMaterial({color: 0xff9aa8, transparent: true, opacity: .22});
+  const mA = new THREE.MeshBasicMaterial({color: 0xff2d55, transparent: true, opacity: .35}), mB = new THREE.MeshBasicMaterial({color: 0xff8a3d, transparent: true, opacity: .35});
+  const mR = new THREE.MeshBasicMaterial({color: 0xff9aa8, transparent: true, opacity: .12});
   const pt = (t, dec) => { const a = t*TOURS*TAU + dec; return new V3(Math.cos(a)*R, -1.2 + 2.4*t, Math.sin(a)*R); };
   for(let i = 0; i < N; i++){
     const t = i/(N-1), a = pt(t, 0), b = pt(t, Math.PI);
