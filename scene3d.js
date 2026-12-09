@@ -76,7 +76,7 @@ function corps(){
   g.add(poussiere);
   const coeur = lueur(0xff6040, 1.6); coeur.material.opacity = .25; g.add(coeur);
   const bat = t => { const p = t % 1.15; return Math.exp(-((p-.05)**2)/.0018) + .6*Math.exp(-((p-.3)**2)/.0018); };
-  return {g, rayon: 1.2, maj(t, dt){
+  return {g, rayon: 1.55, maj(t, dt){
     tourne.rotation.y += dt*.8;
     const b = bat(t); tourne.scale.setScalar(1 + b*.045);
     coeur.material.opacity = .12 + b*.25;
@@ -108,10 +108,10 @@ function esprit(){
   for(let i = 0; i < 160; i++){ const k = Math.floor(Math.random()*4200)*3; S.push(P[k], P[k+1], P[k+2]); ph.push(rnd(0, TAU)); vit.push(rnd(1.5, 4)); }
   const syn = nuage(S, new Array(S.length).fill(0), .16); cerveau.add(syn);
   // Champ : trois orbites inclinées, chacune avec son électron et sa traînée
-  const ELL = [1.5, .6], TR = 34;
-  const rots = [[.35, 0, 0], [-.4, 0, 1.05], [.4, 0, -1.05]];
+  const ELL = [1.45, 1.45], TR = 40;
+  const rots = [[1.2, 0, 0], [1.2, 0, 1.05], [1.2, 0, -1.05]];
   const elec = rots.map((r, k) => {
-    const o = new THREE.Group(); o.rotation.set(...r); orbites.add(o);
+    const o = new THREE.Group(); o.rotation.set(...r, 'ZYX'); orbites.add(o);
     const pts = new THREE.EllipseCurve(0, 0, ELL[0], ELL[1]).getPoints(160).map(p => new V3(p.x, 0, p.y));
     o.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),
       new THREE.LineBasicMaterial({color: 0x6fd0ff, transparent: true, opacity: .28, blending: THREE.AdditiveBlending, depthWrite: false})));
@@ -127,9 +127,9 @@ function esprit(){
   // Coquille de champ électromagnétique
   const F = []; for(let i = 0; i < 380; i++){ const d = dirAleatoire().multiplyScalar(rnd(1.45, 1.6)); F.push(d.x, d.y*.85, d.z); }
   const champ = nuage(F, teinter(F, () => C(0x4fb3ff).multiplyScalar(rnd(.15, .4))), .05); g.add(champ);
-  return {g, rayon: 1.6, maj(t, dt){
+  return {g, rayon: 1.5, maj(t, dt){
     cerveau.rotation.y += dt*.35;
-    orbites.rotation.y += dt*.12;
+    orbites.rotation.z += dt*.1;
     champ.rotation.y -= dt*.06; champ.rotation.x = Math.sin(t*.3)*.2;
     const c = syn.geometry.attributes.color;
     for(let i = 0; i < ph.length; i++){ const b = Math.max(0, Math.sin(t*vit[i] + ph[i]))**14 * 1.6; c.setXYZ(i, .7*b, .95*b, b); }
@@ -183,7 +183,7 @@ function ame(){
     const m = nuage(M, teinter(M, () => C(col).multiplyScalar(.7)), .055); m.position.y = -.48; return m; };
   const m1 = mandala(.85, 220, 0xffd166), m2 = mandala(1.05, 160, 0xb68cff); perso.add(m1, m2);
   const couronne = lueur(0xe8c8ff, 1.0); couronne.position.set(0, .9, 0); couronne.material.opacity = .35; perso.add(couronne);
-  return {g, rayon: 1.15, maj(t, dt){
+  return {g, rayon: 1.0, maj(t, dt){
     perso.rotation.y = Math.sin(t*.35)*.55;
     for(const c of chak){ const s = .26 + Math.sin(t*2.2 - c.i*.7)*.07; c.l.scale.setScalar(s); }
     const p = kund.geometry.attributes.position, c = kund.geometry.attributes.color;
@@ -246,9 +246,9 @@ function rendu2D(toile, scene, camera){
           if(o.geometry.type === 'SphereGeometry'){
             v.setFromMatrixPosition(o.matrixWorld); const [x, y, z] = projeter(v); if(z <= 0) return;
             const r = prm.radius*sc.x*pxParUnite(z);
-            const g = ctx.createRadialGradient(x, y, 0, x, y, r*2.6);
-            g.addColorStop(0, rgb(c.r, c.g, c.b, op)); g.addColorStop(.38, rgb(c.r, c.g, c.b, op)); g.addColorStop(.45, rgb(c.r, c.g, c.b, .25*op)); g.addColorStop(1, rgb(c.r, c.g, c.b, 0));
-            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r*2.6, 0, TAU); ctx.fill();
+            const g = ctx.createRadialGradient(x, y, 0, x, y, r*1.8);
+            g.addColorStop(0, rgb(c.r, c.g, c.b, op)); g.addColorStop(.5, rgb(c.r, c.g, c.b, .9*op)); g.addColorStop(.6, rgb(c.r, c.g, c.b, .2*op)); g.addColorStop(1, rgb(c.r, c.g, c.b, 0));
+            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r*1.8, 0, TAU); ctx.fill();
           } else {
             v.set(0, .5, 0).applyMatrix4(o.matrixWorld); const a = projeter(v);
             v.set(0, -.5, 0).applyMatrix4(o.matrixWorld); const b = projeter(v);
