@@ -85,20 +85,50 @@ function corps(){
   for(let i = 0; i < 600; i++){ const t = Math.random(), p = pt(t, i%2 ? Math.PI : 0); P.push(p.x, p.y, p.z); }
   tourne.add(nuage(P, teinter(P, (x, y) => C(0xff2d55).lerp(C(0xff8a3d), (y+1.2)/2.4).multiplyScalar(.4)), .05));
 
-  // Cœur : surface implicite (x²+9/4y²+z²−1)³ − x²z³ − 9/80·y²z³ = 0, échantillonnée en points
-  const f = (x, y, z) => (x*x + 2.25*y*y + z*z - 1)**3 - x*x*z**3 - .1125*y*y*z**3;
-  const H = [], centre = new V3(0, 0, .1);
-  for(let i = 0; i < 5200; i++){
-    const d = dirAleatoire(); let t = 1.8;
-    while(t > 0 && f(centre.x + d.x*t, centre.y + d.y*t, centre.z + d.z*t) > 0) t -= .03;
-    let lo = t, hi = t + .03;
-    for(let k = 0; k < 12; k++){ const m = (lo+hi)/2; f(centre.x + d.x*m, centre.y + d.y*m, centre.z + d.z*m) > 0 ? hi = m : lo = m; }
-    const k = Math.random() < .12 ? rnd(.4, .92) : 1, tt = lo*k;
-    const x = centre.x + d.x*tt, y = centre.y + d.y*tt, z = centre.z + d.z*tt;
-    H.push(x*.72, z*.72, y*.72);   // z de la formule = haut
+  // Cœur anatomique : ventricules, oreillettes, aorte, tronc pulmonaire, veine cave, coronaires
+  const M = [], V = [], A = [], K = [];   // muscle, sang veineux (bleu), artériel (rouge vif), coronaires
+  const tube = (pts, r, n, P, rFin = r) => {
+    const c = new THREE.CatmullRomCurve3(pts.map(p => new V3(...p)));
+    for(let i = 0; i < n; i++){
+      const t = Math.random(), p = c.getPointAt(t), tg = c.getTangentAt(t);
+      const u = new V3().crossVectors(tg, Math.abs(tg.y) < .9 ? new V3(0,1,0) : new V3(1,0,0)).normalize(), w = new V3().crossVectors(tg, u);
+      const th = rnd(0, TAU), rr = r + (rFin - r)*t;
+      P.push(p.x + (u.x*Math.cos(th) + w.x*Math.sin(th))*rr, p.y + (u.y*Math.cos(th) + w.y*Math.sin(th))*rr, p.z + (u.z*Math.cos(th) + w.z*Math.sin(th))*rr);
+    }
+  };
+  // Ventricules : un œuf effilé vers la pointe, pointe vers le bas à droite
+  for(let i = 0; i < 3400; i++){
+    const d = dirAleatoire(), h = (d.y + 1)/2;                      // 0 = pointe, 1 = base
+    const eff = .35 + .65*Math.pow(h, .7), dedans = Math.random() < .1 ? rnd(.5, .9) : 1;
+    let x = d.x*.56*eff*dedans, y = d.y*.72*dedans, z = d.z*.46*eff*dedans;
+    x += (1 - h)*.32;                                              // la pointe part vers la gauche du patient
+    if(d.x < -.2 && d.y > -.3) x *= 1.08;                           // ventricule droit plus bombé
+    M.push(x, y - .15, z);
   }
-  const coeur = new THREE.Group(); g.add(coeur);
-  coeur.add(nuage(H, teinter(H, (x, y, z) => C(0xff1f4b).lerp(C(0xff7a45), Math.max(0, (y+.6)/1.4)).lerp(C(0xffd0d8), Math.max(0, z-.2)*.5).multiplyScalar(rnd(.5, 1))), .05));
+  ellipsoide([-.42, .42, .06], [.3, .27, .26], 650, V);            // oreillette droite
+  ellipsoide([.36, .44, -.14], [.25, .19, .22], 450, M);           // oreillette gauche
+  ellipsoide([.5, .42, .1], [.12, .08, .1], 120, M);               // auricule gauche
+  tube([[-.4, .55, 0], [-.42, .85, -.02], [-.4, 1.2, -.04]], .1, 420, V);                    // veine cave supérieure
+  tube([[-.38, .1, -.18], [-.4, -.15, -.25]], .09, 160, V);                                   // veine cave inférieure
+  tube([[.1, .45, .22], [.2, .75, .25], [.28, .95, .12]], .12, 520, V);                       // tronc pulmonaire
+  tube([[.28, .95, .12], [.55, 1.0, .02], [.85, .95, -.05]], .075, 260, V, .06);             // artère pulmonaire gauche
+  tube([[.26, .93, .1], [0, .98, -.1], [-.3, .95, -.15]], .075, 260, V, .06);                // artère pulmonaire droite
+  tube([[-.08, .4, .08], [-.12, .8, .05], [-.05, 1.12, -.02], [.2, 1.25, -.15], [.45, 1.12, -.3], [.5, .7, -.35], [.5, .2, -.38]], .135, 1500, A); // aorte et sa crosse
+  tube([[-.02, 1.18, -.04], [-.1, 1.5, -.02]], .055, 140, A, .04);                            // tronc brachiocéphalique
+  tube([[.14, 1.25, -.12], [.15, 1.55, -.12]], .045, 120, A, .035);                           // carotide gauche
+  tube([[.3, 1.22, -.22], [.38, 1.5, -.24]], .045, 120, A, .035);                             // sous-clavière gauche
+  // Coronaires qui serpentent sur la face avant
+  tube([[-.02, .45, .35], [.05, .2, .46], [.15, -.15, .42], [.3, -.5, .3], [.38, -.75, .15]], .018, 380, K);
+  tube([[-.2, .42, .32], [-.4, .25, .3], [-.5, 0, .2], [-.45, -.3, .1]], .016, 260, K);
+  tube([[.05, .2, .46], [.3, .15, .38], [.48, 0, .2]], .014, 160, K);
+  const H = [...M, ...V, ...A, ...K], cols = [];
+  const ajout = (P, f) => { for(let i = 0; i < P.length; i += 3){ const c = f(P[i+1]); cols.push(c.r, c.g, c.b); } };
+  ajout(M, y => C(0xd8143a).lerp(C(0xff5a5f), Math.max(0, (y+.9)/1.8)).multiplyScalar(rnd(.45, .9)));
+  ajout(V, () => C(0x3d6bff).lerp(C(0x8a5cff), Math.random()*.5).multiplyScalar(rnd(.5, .95)));
+  ajout(A, () => C(0xff2d55).lerp(C(0xff8a5c), Math.random()*.4).multiplyScalar(rnd(.6, 1)));
+  ajout(K, () => C(0xffd166).multiplyScalar(rnd(.7, 1)));
+  const coeur = new THREE.Group(); coeur.position.y = -.18; coeur.rotation.z = -.12; g.add(coeur);
+  coeur.add(nuage(H, cols, .045));
   // Scanner : un anneau qui balaie le cœur de haut en bas
   const scan = new THREE.Line(new THREE.BufferGeometry().setFromPoints(Array.from({length: 121}, (_, i) => new V3(Math.cos(i/120*TAU), 0, Math.sin(i/120*TAU)))),
     new THREE.LineBasicMaterial({color: 0xffb3c1, transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false}));
@@ -106,11 +136,11 @@ function corps(){
   const socle = anneauHUD(0xff4d6d, 1.05); socle.position.y = -1.0; g.add(socle);
   const halo = lueur(0xff2d55, 2.4); halo.material.opacity = .18; g.add(halo);
   const bat = t => { const p = t % 1.05; return Math.exp(-((p-.08)**2)/.004) + .55*Math.exp(-((p-.32)**2)/.004); };
-  return {g, rayon: 1.25, maj(t, dt){
+  return {g, rayon: 1.4, maj(t, dt){
     tourne.rotation.y += dt*.45;
     coeur.rotation.y = Math.sin(t*.45)*.7;
     const b = bat(t); coeur.scale.setScalar(1 + b*.03); halo.material.opacity = .14 + b*.1;
-    const y = Math.sin(t*.9)*.62, larg = Math.max(.15, .78*Math.sqrt(Math.max(0, 1 - ((y-.1)/.85)**2)));
+    const y = Math.sin(t*.9)*.9 - .05, larg = .7;
     scan.position.y = y; scan.scale.set(larg, 1, larg*.75); scan.material.opacity = .35 + .45*Math.abs(Math.cos(t*.9));
     socle.userData.maj(t, dt);
   }};

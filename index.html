@@ -633,7 +633,7 @@ if(!S.nom && !location.search.includes('demo')) demanderNom(true);
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
-import {demarrer} from './scene3d.js?v=11';
+import {demarrer} from './scene3d.js?v=12';
 try{
   window.scene3d = demarrer(document.getElementById('toile'), [...document.querySelectorAll('.zone')]);
   document.fonts.ready.then(() => window.scene3d.replacer());
