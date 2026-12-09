@@ -105,4 +105,19 @@ Au stade 4, la forme mythique dépend des essences données pendant les stades 1
 - **Tous les totems naissent d'un œuf**, même les mammifères. C'est un œuf d'âme, pas un œuf biologique.
 - **Phrase d'ouverture**, mot pour mot : « si un œuf se brise par une force extérieure, la vie s'arrête ; s'il se brise par une force intérieure, la vie commence ». Elle rappelle que le changement vient de l'intérieur et marque la prise de décision de la première semaine.
 - **Proposition de mécanique pour la première semaine** : seuls les gestes du joueur fissurent l'œuf, de l'intérieur. Si on tape sur l'œuf pour le forcer, il tremble, la phrase s'affiche et rien ne se casse. L'éclosion arrive au bout de la première semaine d'engagement.
-- **22 : bison blanc**, recommandé. Gorille dos argenté en deuxième choix. En attente de confirmation.
+- **22 : gorille dos argenté** (choix de Ryann), à la place du bison blanc.
+- **3 : renard**, confirmé. Le singe et le paon ont été écartés.
+- **Liste définitive des totems** :
+  - 1 Lion
+  - 2 Cerf / Biche
+  - 3 Renard
+  - 4 Ours
+  - 5 Cheval sauvage
+  - 6 Loup
+  - 7 Hibou
+  - 8 Tigre
+  - 9 Éléphant
+  - 11 Aigle
+  - 22 Gorille
+  - 33 Serpent, qui devient ensuite un dragon
+- **Rhinocéros et panthère noire** : Ryann les aime aussi, mais ils ne remplacent aucun totem. Ils sont gardés en réserve pour plus tard.
